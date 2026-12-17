@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desfilming Backup</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --text: rgba(0,0,0,.86); --text2: rgba(0,0,0,.52); --text3: rgba(0,0,0,.3);
+  --sep: rgba(0,0,0,.09); --fill: rgba(0,0,0,.045); --fill2: rgba(0,0,0,.08);
+  --field: rgba(255,255,255,.75); --field-border: rgba(0,0,0,.12);
+  --btn: rgba(255,255,255,.85); --btn-border: rgba(0,0,0,.12); --btn-hover: rgba(255,255,255,1);
+  --accent: #007AFF; --green: #34C759; --orange: #FF9500; --red: #FF3B30;
+  --opaque-bg: #ECECEE; --particle: #1D1D1F; --on-accent: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: rgba(255,255,255,.9); --text2: rgba(255,255,255,.55); --text3: rgba(255,255,255,.28);
+    --sep: rgba(255,255,255,.09); --fill: rgba(255,255,255,.055); --fill2: rgba(255,255,255,.11);
+    --field: rgba(0,0,0,.22); --field-border: rgba(255,255,255,.1);
+    --btn: rgba(255,255,255,.09); --btn-border: rgba(255,255,255,.1); --btn-hover: rgba(255,255,255,.14);
+    --accent: #0A84FF; --green: #30D158; --orange: #FF9F0A; --red: #FF453A;
+    --opaque-bg: #1E1E20; --particle: #F5F5F7;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; }
+body.opaque { background: var(--opaque-bg); }
+body {
+  font-family: var(--font); font-size: 13px; color: var(--text);
+  -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none;
+  cursor: default; overflow: hidden;
+}
+.app { height: 100%; display: flex; flex-direction: column; }
+.scroll { flex: 1; overflow-y: auto; }
+section { padding: 22px 24px; }
+section + section { border-top: 1px solid var(--sep); }
+.muted { color: var(--text2); }
+.faint { color: var(--text3); }
+
+/* Capçalera de la targeta */
+.hero { display: flex; gap: 18px; align-items: center; }
+canvas.ps { display: block; flex: none; touch-action: none; }
+canvas.hero-ps { width: 104px; height: 104px; margin: -14px -8px -14px -14px; }
+canvas.hero-ps.dim { opacity: .35; }
+canvas.drive-ps { width: 44px; height: 44px; margin: -8px -6px -8px -8px; }
+.title { font-family: var(--font-display); font-size: 21px; font-weight: 600; letter-spacing: -.2px;
+  display: flex; align-items: center; gap: 8px; }
+.title svg { width: 16px; height: 16px; color: var(--text2); }
+.status { font-size: 14px; color: var(--text2); margin-top: 4px; line-height: 1.35; }
+.status.good { color: var(--text); }
+.status.warn { color: var(--text); }
+.meta { margin-top: 6px; font-size: 12px; color: var(--text3); }
+
+/* Progrés */
+.prog-head { font-family: var(--font-display); font-size: 15px; font-weight: 600; margin-top: 20px;
+  font-variant-numeric: tabular-nums; }
+.prog-row { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+.bar { flex: 1; height: 6px; border-radius: 3px; background: var(--fill2); overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px;
+  transition: width .25s linear; }
+.bar.done > i { background: var(--green); }
+.bar.bad > i { background: var(--orange); }
+.eta { color: var(--text2); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; min-width: 100px; text-align: right; }
+
+.actions { display: flex; align-items: center; gap: 8px; margin-top: 18px; }
+.actions .note { flex: 1; color: var(--text2); font-size: 12px; line-height: 1.4; padding-right: 10px; }
+.spacer { flex: 1; }
+
+/* Botons natius */
+button {
+  font: inherit; font-size: 13px; color: var(--text); background: var(--btn);
+  border: .5px solid var(--btn-border); border-radius: 8px; padding: 6px 14px; line-height: 18px;
+  box-shadow: 0 .5px 1px rgba(0,0,0,.06); cursor: default; white-space: nowrap;
+}
+button:hover { background: var(--btn-hover); }
+button:active { filter: brightness(.94); }
+button.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 500; }
+button.primary:hover { filter: brightness(1.07); }
+button:disabled { opacity: .45; pointer-events: none; }
+button.link { background: none; border: none; box-shadow: none; color: var(--accent); padding: 4px 0; }
+button.link.quiet { color: var(--text2); }
+button.icon { padding: 2px 6px; background: none; border: none; box-shadow: none; color: var(--text3); font-size: 15px; }
+button.icon:hover { color: var(--text2); }
+
+/* Llistes de discos */
+.label { font-size: 13px; color: var(--text2); margin-bottom: 10px; }
+.drive { display: flex; align-items: center; gap: 12px; padding: 7px 0; }
+.drive svg.d { width: 22px; height: 22px; color: var(--text2); flex: none; }
+.speed { color: var(--text); font-weight: 600; }
+.drive .name { font-size: 15px; font-weight: 500; }
+.drive .sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.drive .grow { flex: 1; min-width: 0; }
+.drive .grow > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drive .st { font-size: 13px; color: var(--text2); display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.drive .rm { opacity: 0; }
+.drive:hover .rm { opacity: 1; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text3); flex: none; }
+.dot.green { background: var(--green); } .dot.orange { background: var(--orange); }
+.dot.red { background: var(--red); }
+.off .name, .off canvas.ps { opacity: .4; }
+
+footer { display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 24px; border-top: 1px solid var(--sep); }
+
+/* Full de bolcat */
+.sheet h2 { font-family: var(--font-display); font-size: 19px; font-weight: 600; margin: 0; }
+.sheet .crumb { color: var(--text2); font-size: 13px; margin-top: 4px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-top: 20px; }
+.field label { display: block; font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 5px; }
+.field .hint { font-size: 11.5px; color: var(--text3); margin-top: 5px; }
+input[type=text], input[type=date] {
+  width: 100%; font: inherit; font-size: 13px; color: var(--text); background: var(--field);
+  border: .5px solid var(--field-border); border-radius: 7px; padding: 6px 9px; outline: none;
+  -webkit-user-select: text; user-select: text;
+}
+input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); border-color: var(--accent); }
+input.invalid { border-color: var(--red); }
+.inline { display: flex; align-items: center; gap: 8px; }
+.inline input[type=date] { width: auto; }
+.tree { margin-top: 8px; background: var(--fill); border: .5px solid var(--sep); border-radius: 10px;
+  padding: 12px 14px; min-height: 90px; }
+.trow { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; }
+.trow svg { width: 17px; height: 17px; flex: none; color: var(--text3); }
+.trow.new svg { color: var(--accent); }
+.trow.new .n { font-weight: 600; }
+.trow .tag { font-size: 12px; color: var(--text3); }
+.trow.new .tag { color: var(--accent); }
+.trow .here { margin-left: auto; color: var(--accent); font-size: 12px; }
+.cam { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.cam svg { width: 18px; height: 18px; color: var(--text2); }
+.cam input { width: 140px; }
+.err { color: var(--red); font-size: 12.5px; margin-top: 12px; min-height: 1em; }
+.sheet .actions { margin-top: 22px; }
+
+details { margin-top: 14px; }
+summary { color: var(--text2); font-size: 12px; cursor: default; }
+pre.log { font: 11px/1.45 ui-monospace, Menlo, Consolas, monospace; color: var(--text2);
+  background: var(--fill); border-radius: 8px; padding: 10px; max-height: 160px; overflow: auto;
+  white-space: pre-wrap; -webkit-user-select: text; user-select: text; }
+.drop-hint { position: fixed; inset: 10px; border: 2px dashed var(--accent); border-radius: 16px;
+  display: none; place-items: center; font-size: 15px; color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent); }
+body.dragging .drop-hint { display: grid; }
+.hidden { display: none !important; }
+code { font: 12px ui-monospace, Menlo, Consolas, monospace; background: var(--fill2); border-radius: 4px; padding: 1px 4px; }
+.swatches { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+.sw { width: 22px; height: 22px; border-radius: 50%; border: none; padding: 0; position: relative;
+  box-shadow: inset 0 0 0 .5px rgba(0,0,0,.2); }
+.sw:hover { background: inherit; filter: brightness(1.08); }
+.sw.on::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--text2); }
+.sw.sys { background: conic-gradient(#FF453A, #FF9F0A, #FFD60A, #30D158, #0A84FF, #BF5AF2, #FF375F, #FF453A); }
+.sw.custom { overflow: hidden; }
+.sw.custom input { position: absolute; inset: -6px; width: 34px; height: 34px; opacity: 0; cursor: default; }
+.sw.custom { background: conic-gradient(from 90deg, #fff, #999, #333, #fff); }
+.swlabel { font-size: 12px; color: var(--text2); margin-left: 4px; }
+.tokens { font-size: 12px; color: var(--text2); line-height: 1.9; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ===================== VISTA PRINCIPAL ===================== -->
+  <div id="main" class="scroll">
+    <section>
+      <div class="hero">
+        <canvas class="ps hero-ps" id="heroPs" data-key="empty" data-n="1100"></canvas>
+        <div style="min-width:0;flex:1">
+          <div class="title" id="cardTitle"></div>
+          <div class="status" id="cardStatus"></div>
+          <div class="meta" id="cardMeta"></div>
+        </div>
+      </div>
+
+      <div id="progress" class="hidden">
+        <div class="prog-head" id="progHead"></div>
+        <div class="prog-row">
+          <div class="bar" id="bar"><i></i></div>
+          <div class="eta" id="eta"></div>
+        </div>
+      </div>
+
+      <div class="actions" id="actions"></div>
+
+      <details id="logBox" class="hidden"><summary>Registre</summary><pre class="log" id="log"></pre></details>
+    </section>
+
+    <section>
+      <div class="label">Discos de destí</div>
+      <div id="dests"></div>
+      <button class="link" onclick="addDest()">Afegeix un destí…</button>
+    </section>
+
+    <section id="othersBox" class="hidden">
+      <div class="label">També connectats</div>
+      <div id="others"></div>
+    </section>
+  </div>
+
+  <!-- ===================== NOU BOLCAT ===================== -->
+  <div id="sheet" class="scroll sheet hidden">
+    <section>
+      <h2>Nou bolcat</h2>
+      <div class="crumb" id="crumb"></div>
+
+      <div class="grid2">
+        <div class="field"><label>Client</label><input type="text" id="f_client" spellcheck="false"></div>
+        <div class="field"><label>Projecte</label><input type="text" id="f_projecte" spellcheck="false"></div>
+        <div class="field">
+          <label>Data</label>
+          <div class="inline"><input type="date" id="f_data"><span class="faint" id="dateHint"></span></div>
+          <div class="hint" id="multiDay"></div>
+        </div>
+        <div class="field"><label>Dia de rodatge</label><input type="text" id="f_dia" placeholder="DIA01" spellcheck="false"></div>
+      </div>
+
+      <div style="margin-top:22px" class="field">
+        <label>Carpetes</label>
+        <div class="tree" id="tree"></div>
+        <div class="hint" id="treeHint"></div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label>Càmera d'aquesta targeta</label>
+          <div class="cam" style="margin-top:0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3"/></svg>
+            <input type="text" id="f_camera" spellcheck="false">
+          </div>
+          <div class="hint" id="camHint"></div>
+        </div>
+        <div class="field"><label>Targeta</label><input type="text" id="f_targeta" spellcheck="false"></div>
+        <div class="field"><label>Operador/a</label><input type="text" id="f_operador" spellcheck="false"></div>
+        <div class="field"><label>Notes</label><input type="text" id="f_notes" spellcheck="false"></div>
+      </div>
+
+      <div class="err" id="sheetErr"></div>
+      <div class="actions">
+        <div class="spacer"></div>
+        <button onclick="closeSheet()">Cancel·la</button>
+        <button class="primary" id="goBtn" onclick="startCopy()">Copia i verifica</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== PREFERÈNCIES ===================== -->
+  <div id="prefs" class="scroll sheet hidden">
+    <section>
+      <h2>Preferències</h2>
+      <div class="crumb">Es desen en aquest ordinador.</div>
+      <div class="field" style="margin-top:20px">
+        <label>Color d'accent d'aquest ordinador</label>
+        <div class="swatches" id="swatches"></div>
+      </div>
+      <div class="field" style="margin-top:22px">
+        <label>Estructura de carpetes</label>
+        <input type="text" id="tpl" spellcheck="false">
+        <div class="tokens">
+          Camps: <code>{client}</code> <code>{projecte}</code> <code>{data}</code> <code>{data_curta}</code>
+          <code>{any}</code> <code>{dia}</code> <code>{camera}</code> <code>{targeta}</code> <code>{operador}</code><br>
+          Exemple a l'estil Backed: <code>{any}/{client}/{data_curta} {projecte}/{camera}</code>
+        </div>
+      </div>
+      <div class="err" id="prefsErr"></div>
+      <div class="actions">
+        <button class="link" onclick="$('tpl').value=APP.default_template">Restaura</button>
+        <div class="spacer"></div>
+        <button onclick="cancelPrefs()">Cancel·la</button>
+        <button class="primary" onclick="savePrefs()">Desa</button>
+      </div>
+    </section>
+  </div>
+
+  <footer id="footer">
+    <button class="link quiet" onclick="openPrefs()">Preferències</button>
+    <span class="faint" id="ver"></span>
+  </footer>
+</div>
+<div class="drop-hint">Deixa anar la carpeta de la targeta</div>
+
+<script src="particles.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const ICON = {
+  card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M8 3h8.5A2.5 2.5 0 0 1 19 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18.5V6z"/><path d="M9 3v4M12 3v4M15 3v4"/></svg>',
+  drive: '<svg class="d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 13.5l2.2-6.2A2 2 0 0 1 7.6 6h8.8a2 2 0 0 1 1.9 1.3l2.2 6.2"/><rect x="3.5" y="13.5" width="17" height="5" rx="1.6"/><circle cx="17" cy="16" r=".9" fill="currentColor" stroke="none"/></svg>',
+  net: '<svg class="d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="12" width="16" height="6" rx="1.5"/><circle cx="16.5" cy="7" r=".8" fill="currentColor"/><circle cx="16.5" cy="15" r=".8" fill="currentColor"/></svg>',
+  folder: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h3.6a2 2 0 0 1 1.5.7L12 6.3h6.5A2.5 2.5 0 0 1 21 8.8v8.7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>',
+};
+
+let APP = {}, VOLS = {cards: [], destinations: [], others: []};
+let CARD = null;          // resum de la targeta seleccionada
+let MANUAL = false;       // la targeta s'ha triat a mà
+let RUN = null;           // estat de la còpia
+let VIEW = 'main';
+let pollTimer = null;
+
+// ----------------------------------------------------------------- format
+function fmtBytes(n) {
+  if (n == null) return '—';
+  const u = ['B','KB','MB','GB','TB']; let i = 0;
+  while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; }
+  return (i === 0 ? n.toFixed(0) : n.toFixed(n >= 100 ? 0 : 1)).replace('.', ',') + ' ' + u[i];
+}
+function fmtSpeed(b) {
+  if (!b || b < 1) return '';
+  const mb = b / 1e6;
+  return mb >= 1000 ? (mb / 1000).toFixed(2).replace('.', ',') + ' GB/s' : Math.round(mb) + ' MB/s';
+}
+function fmtDate(iso) { if (!iso) return ''; const [y,m,d] = iso.split('-'); return `${d}/${m}/${y}`; }
+function fmtEta(s) {
+  if (!s || s < 1) return '';
+  if (s < 60) return 'menys d’1 min';
+  const m = Math.round(s / 60);
+  if (m === 1) return 'queda 1 min aprox.';
+  if (m < 60) return `queden uns ${m} min`;
+  return `queden ${Math.floor(m / 60)} h ${m % 60} min`;
+}
+function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function joinNames(a) { return a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' ni a ' + a[a.length - 1]; }
+function show(v) {
+  VIEW = v;
+  for (const id of ['main', 'sheet', 'prefs']) $(id).classList.toggle('hidden', id !== v);
+  $('footer').classList.toggle('hidden', v !== 'main');
+}
+
+// ----------------------------------------------------------------- render
+function destName(p) { const d = VOLS.destinations.find(x => x.path === p); return d ? d.name : p.split(/[\\/]/).pop(); }
+
+function renderCard() {
+  const acts = $('actions');
+  const hero = $('heroPs');
+  hero.dataset.key = CARD ? 'card:' + CARD.name + ':' + CARD.fingerprint : 'empty';
+  hero.classList.toggle('dim', !CARD);
+  Particles.attach(hero);
+  Particles.setSpeed(hero.dataset.key, RUN && RUN.running ? RUN.speed : 0, !!(RUN && RUN.running));
+  if (!CARD) {
+    $('cardTitle').textContent = 'Cap targeta connectada';
+    $('cardStatus').className = 'status';
+    $('cardStatus').textContent = 'Connecta una targeta o arrossega aquí la carpeta d’una càmera.';
+    $('cardMeta').textContent = '';
+    acts.innerHTML = '<div class="spacer"></div><button onclick="pickCard()">Tria una carpeta…</button>';
+    return;
+  }
+  $('cardTitle').innerHTML = esc(CARD.name);
+  const parts = [];
+  if (CARD.camera) parts.push(CARD.camera);
+  if (CARD.clips) parts.push(`${CARD.clips} clips`);
+  if (CARD.photos) parts.push(`${CARD.photos} fotos`);
+  parts.push(fmtBytes(CARD.bytes));
+  parts.push(CARD.multi_day ? `${fmtDate(CARD.first_date)} – ${fmtDate(CARD.last_date)}` : fmtDate(CARD.date));
+  $('cardMeta').textContent = parts.join(' · ');
+
+  if (RUN) return renderRun();
+
+  const st = CARD.status || {};
+  const s = $('cardStatus');
+  if (st.state === 'no_dests') {
+    s.className = 'status'; s.textContent = `${CARD.files} fitxers. Afegeix un disc de destí per començar.`;
+  } else if (st.state === 'complet') {
+    s.className = 'status good';
+    s.innerHTML = `<span class="dot green" style="display:inline-block;margin-right:6px"></span>` +
+      (CARD.known ? 'Còpia verificada a tots els discos. La pots formatar.'
+                  : 'Tots els fitxers ja són als discos de destí.');
+  } else {
+    const miss = (st.per_dest || []).filter(x => x.state === 'falten');
+    const max = Math.max(0, ...miss.map(x => x.falten));
+    if (miss.length) {
+      s.className = 'status warn';
+      s.textContent = `${max} de ${st.total || CARD.files} fitxers encara no són a ${joinNames(miss.map(x => destName(x.path)))}. No la formatis.`;
+    } else {
+      s.className = 'status'; s.textContent = 'Cap disc de destí connectat.';
+    }
+  }
+  const canCopy = VOLS.destinations.some(d => d.connected);
+  acts.innerHTML = `
+    ${MANUAL || VOLS.cards.length > 1 ? '<button onclick="pickCard()">Tria’n una altra…</button>' : ''}
+    <div class="spacer"></div>
+    <button class="${st.state === 'complet' ? '' : 'primary'}" ${canCopy ? '' : 'disabled'} onclick="openSheet()">
+      ${st.state === 'complet' ? 'Torna a copiar…' : 'Copia…'}</button>`;
+}
+
+function renderRun() {
+  const r = RUN, s = $('cardStatus');
+  $('progress').classList.remove('hidden');
+  const bar = $('bar'); bar.className = 'bar';
+  bar.firstElementChild.style.width = (r.fraction * 100).toFixed(1) + '%';
+  const destsTxt = joinNames((r.dest_names || []));
+  if (r.running) {
+    s.className = 'status warn';
+    s.textContent = r.files_done === 0 && r.phase !== 'Copiant i verificant'
+      ? `Llegint ${r.files_total || ''} fitxers de la targeta…`.replace('  ', ' ')
+      : `Encara no és tot a ${destsTxt}. No la formatis.`;
+    $('progHead').textContent = r.files_total
+      ? `Copiant ${Math.min(r.files_done + 1, r.files_total)} de ${r.files_total} · ${fmtBytes(r.bytes_done)} de ${fmtBytes(r.bytes_total)}`
+      : 'Preparant…';
+    const sp = fmtSpeed(r.speed);
+    $('eta').innerHTML = (sp ? `<span class="speed">${sp}</span>` : '') + (sp && fmtEta(r.eta) ? ' · ' : '') + esc(fmtEta(r.eta));
+    $('actions').innerHTML = `
+      <div class="note">Cada fitxer es comprova amb la targeta. Pots minimitzar la finestra: la còpia continua.</div>
+      <button onclick="reveal()">Mostra-ho al ${APP.platform === 'Windows' ? 'Explorador' : 'Finder'}</button>
+      <button onclick="cancelCopy()">Atura</button>`;
+  } else {
+    const sm = r.summary || {};
+    let cls = 'done', txt;
+    if (r.error) { cls = 'bad'; txt = r.error; }
+    else if (sm['cancel·lat']) { cls = 'bad'; txt = 'Còpia aturada. No la formatis: hi falten fitxers.'; }
+    else if (sm.error) { cls = 'bad'; txt = `${sm.error} fitxer${sm.error > 1 ? 's han' : ' ha'} fallat. No la formatis.`; }
+    else if (sm.conflicte) { cls = 'bad'; txt = `Hi ha ${sm.conflicte} conflicte${sm.conflicte > 1 ? 's' : ''} de noms. Revisa l’informe abans de formatar.`; }
+    else txt = `Còpia verificada a ${destsTxt.replace(' ni a ', ' i a ')}. Ja pots formatar la targeta.`;
+    bar.className = 'bar ' + cls;
+    if (cls === 'done') bar.firstElementChild.style.width = '100%';
+    s.className = 'status good';
+    s.innerHTML = `<span class="dot ${cls === 'done' ? 'green' : 'orange'}" style="display:inline-block;margin-right:6px"></span>${esc(txt)}`;
+    $('progHead').textContent = sm.total != null
+      ? `${sm.copiat} copiats · ${sm.ja_existia} ja hi eren${sm.conflicte ? ` · ${sm.conflicte} conflictes` : ''}${sm.error ? ` · ${sm.error} errors` : ''}${r.avg_speed ? ` · mitjana ${fmtSpeed(r.avg_speed)}` : ''}`
+      : '';
+    $('eta').textContent = '';
+    $('actions').innerHTML = `
+      <div class="spacer"></div>
+      ${r.reports && r.reports.length ? '<button onclick="openReport()">Obre l’informe</button>' : ''}
+      <button onclick="reveal()">Mostra-ho al ${APP.platform === 'Windows' ? 'Explorador' : 'Finder'}</button>
+      <button class="primary" onclick="finishRun()">Fet</button>`;
+  }
+  const log = $('log'); $('logBox').classList.remove('hidden');
+  log.textContent = (r.log || []).join('\n'); log.scrollTop = log.scrollHeight;
+}
+
+function renderDrives() {
+  const per = {};
+  for (const x of (CARD?.status?.per_dest || [])) per[x.path] = x;
+  $('dests').innerHTML = VOLS.destinations.length ? VOLS.destinations.map(d => {
+    const p = per[d.path] || {};
+    let st = '';
+    if (!d.connected) st = '<span class="faint">No connectat</span>';
+    else if (RUN && RUN.running) st = `<span class="dot orange"></span>Copiant${RUN.speed ? ' · ' + fmtSpeed(RUN.speed) : ''}`;
+    else if (p.state === 'complet') st = '<span class="dot green"></span>Tot copiat';
+    else if (p.state === 'falten') st = `Falten ${p.falten}`;
+    else st = `${fmtBytes(d.free)} lliures`;
+    return `<div class="drive ${d.connected ? '' : 'off'}"><canvas class="ps drive-ps" data-n="260" data-key="drive:${esc(d.volume)}"></canvas>
+      <div class="grow"><div class="name">${esc(d.volume)}</div><div class="sub">${esc(d.path)}</div></div>
+      <div class="st">${st}</div>
+      <button class="icon rm" title="Treu" onclick="removeDest('${esc(d.path).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')">✕</button></div>`;
+  }).join('') : '<div class="muted" style="padding:4px 0 8px">Encara no hi ha cap destí. Tria el disc de pospo, un disc extern o una carpeta del NAS.</div>';
+
+  const others = VOLS.others || [];
+  $('othersBox').classList.toggle('hidden', !others.length);
+  $('others').innerHTML = others.map(v => `<div class="drive"><canvas class="ps drive-ps" data-n="260" data-key="drive:${esc(v.name)}"></canvas>
+      <div class="grow"><div class="name">${esc(v.name)}</div><div class="sub">${fmtBytes(v.free)} lliures${v.kind === 'network' ? ' · xarxa' : ''}</div></div>
+      <button onclick="addDest('${esc(v.path).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')">Fes-lo destí…</button></div>`).join('');
+  Particles.scan($('dests')); Particles.scan($('others'));
+  const running = !!(RUN && RUN.running);
+  for (const d of VOLS.destinations) Particles.setSpeed('drive:' + d.volume, running && d.connected ? RUN.speed : 0, running && d.connected);
+}
+
+function render() { renderCard(); renderDrives(); if (!RUN) $('progress').classList.add('hidden'); }
+
+// ----------------------------------------------------------------- data
+async function refreshVolumes() {
+  if (!window.pywebview) return;
+  VOLS = await pywebview.api.volumes();
+  if (!RUN) {
+    const still = CARD && (MANUAL || VOLS.cards.some(c => c.path === CARD.path));
+    if (!still) {
+      CARD = null; MANUAL = false;
+      if (VOLS.cards.length) await selectCard(VOLS.cards[0].path, false);
+    }
+  }
+  if (VIEW === 'main') render();
+}
+async function selectCard(path, manual) {
+  const s = await pywebview.api.scan_card(path);
+  if (s.error) return;
+  CARD = s; MANUAL = manual; render();
+}
+async function pickCard() { const p = await pywebview.api.pick_card(); if (p) selectCard(p, true); }
+async function addDest(path) {
+  if (await pywebview.api.add_destination(path || null)) { await refreshVolumes(); if (CARD) selectCard(CARD.path, MANUAL); }
+}
+async function removeDest(path) { await pywebview.api.remove_destination(path); await refreshVolumes(); if (CARD) selectCard(CARD.path, MANUAL); }
+window.__dropPath = p => { document.body.classList.remove('dragging'); if (!RUN) selectCard(p, true); };
+
+// ----------------------------------------------------------------- sheet
+const FIELDS = ['client', 'projecte', 'data', 'dia', 'camera', 'targeta', 'operador', 'notes'];
+function sheetInfo() { const o = {}; for (const k of FIELDS) o[k] = $('f_' + k).value.trim(); return o; }
+function openSheet() {
+  for (const k of FIELDS) $('f_' + k).value = CARD.info[k] || '';
+  $('sheetErr').textContent = '';
+  $('multiDay').textContent = CARD.multi_day ? `La targeta té material de ${fmtDate(CARD.first_date)} a ${fmtDate(CARD.last_date)}.` : '';
+  $('camHint').textContent = (CARD.camera ? `Detectada: ${CARD.camera}` : 'No s’ha pogut detectar') + (CARD.clips ? ` · ${CARD.clips} clips` : '');
+  show('sheet'); updatePreview(); $('f_client').focus();
+}
+function closeSheet() { show('main'); render(); }
+let prevTimer = null;
+for (const k of FIELDS)
+  $('f_' + k).addEventListener('input', () => { clearTimeout(prevTimer); prevTimer = setTimeout(updatePreview, 120); });
+async function updatePreview() {
+  const info = sheetInfo();
+  $('dateHint').textContent = info.data === CARD.date ? '· de la targeta' : '';
+  const r = await pywebview.api.preview(CARD.path, info);
+  if (r.error) { $('sheetErr').textContent = r.error; return; }
+  $('sheetErr').textContent = '';
+  const n = VOLS.destinations.filter(d => d.connected).length;
+  $('crumb').textContent = r.dest_name
+    ? `Crea les carpetes a ${r.dest_name}${n > 1 ? ` i a ${n - 1} disc${n > 2 ? 's' : ''} més` : ''}.`
+    : 'No hi ha cap disc de destí connectat.';
+  const last = r.tree.length - 1;
+  $('tree').innerHTML = r.tree.map((t, i) => `
+    <div class="trow ${t.exists ? '' : 'new'}" style="padding-left:${t.depth * 18}px">${ICON.folder}
+      <span class="n">${esc(t.name)}</span><span class="tag">${t.exists ? 'ja hi és' : 'nova'}</span>
+      ${i === last ? `<span class="here">${CARD.files} fitxers van aquí</span>` : ''}</div>`).join('');
+  const lastExisting = [...r.tree].reverse().find(t => t.exists);
+  $('treeHint').textContent = lastExisting && !r.tree[last].exists
+    ? `S’afegeix a la carpeta «${lastExisting.name}», que ja existeix.`
+    : r.tree[last].exists ? 'Aquesta carpeta ja existeix: només es copiarà el que hi falti.' : '';
+}
+async function startCopy() {
+  const info = sheetInfo();
+  for (const k of ['projecte', 'targeta']) $('f_' + k).classList.toggle('invalid', !info[k]);
+  if (!info.projecte || !info.targeta) { $('sheetErr').textContent = 'Cal omplir el projecte i la targeta.'; return; }
+  const r = await pywebview.api.start(CARD.path, info);
+  if (r.error) { $('sheetErr').textContent = r.error; return; }
+  CARD.info = info;
+  RUN = {running: true, fraction: 0, files_done: 0, files_total: CARD.files, bytes_done: 0,
+         bytes_total: CARD.bytes, dest_names: r.destinations.map(destName), log: []};
+  show('main'); render(); pollRun();
+}
+async function pollRun() {
+  const p = await pywebview.api.progress();
+  RUN = Object.assign(RUN || {}, p);
+  render();
+  if (p.running) setTimeout(pollRun, 300);
+  else if (CARD) { const s = await pywebview.api.scan_card(CARD.path); if (!s.error) { CARD = s; render(); } }
+}
+async function cancelCopy() { if (confirm('Vols aturar la còpia? Els fitxers ja verificats es conserven.')) pywebview.api.cancel(); }
+function openReport() { if (RUN?.reports?.length) pywebview.api.open_path(RUN.reports[0]); }
+function reveal() { if (RUN?.dest_dirs) pywebview.api.reveal(RUN.dest_dirs); }
+async function finishRun() {
+  RUN = null; $('logBox').classList.add('hidden'); $('progress').classList.add('hidden');
+  if (CARD) await selectCard(CARD.path, MANUAL); else render();
+}
+
+// ----------------------------------------------------------------- accent
+const ACCENTS = [
+  ['#0A84FF', 'Blau'], ['#BF5AF2', 'Lila'], ['#FF375F', 'Rosa'], ['#FF453A', 'Vermell'],
+  ['#E2231A', 'Desfilming'], ['#FF9F0A', 'Taronja'], ['#FFD60A', 'Groc'], ['#30D158', 'Verd'], ['#8E8E93', 'Grafit'],
+];
+let pendingAccent = null;
+function resolveAccent(v) { return !v || v === 'system' ? (APP.system_accent || '#0A84FF') : v; }
+function applyAccent(v) {
+  const c = resolveAccent(v), n = parseInt(c.slice(1), 16);
+  const lum = (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255;
+  document.documentElement.style.setProperty('--accent', c);
+  document.documentElement.style.setProperty('--on-accent', lum > .62 ? '#1D1D1F' : '#FFFFFF');
+  Particles.refreshColors();
+}
+function renderSwatches() {
+  const cur = pendingAccent;
+  const isPreset = cur === 'system' || ACCENTS.some(a => a[0] === cur);
+  $('swatches').innerHTML =
+    `<button class="sw sys ${cur === 'system' ? 'on' : ''}" title="Com el sistema" onclick="pickAccent('system')"></button>` +
+    ACCENTS.map(([c, n]) => `<button class="sw ${cur === c ? 'on' : ''}" title="${n}" style="background:${c}" onclick="pickAccent('${c}')"></button>`).join('') +
+    `<span class="sw custom ${isPreset ? '' : 'on'}" title="Personalitzat" style="${isPreset ? '' : 'background:' + cur}">
+       <input type="color" value="${resolveAccent(cur)}" oninput="pickAccent(this.value.toUpperCase(), true)"></span>` +
+    `<span class="swlabel">${cur === 'system' ? 'Com el sistema' : (ACCENTS.find(a => a[0] === cur) || [0, 'Personalitzat'])[1]}</span>`;
+}
+function pickAccent(v, fromPicker) {
+  pendingAccent = v; applyAccent(v);
+  if (!fromPicker) renderSwatches();
+  else { const l = document.querySelector('.swlabel'); if (l) l.textContent = 'Personalitzat';
+         document.querySelectorAll('.sw').forEach(x => x.classList.remove('on'));
+         const c = document.querySelector('.sw.custom'); c.classList.add('on'); c.style.background = v; }
+}
+
+// ----------------------------------------------------------------- prefs
+function openPrefs() {
+  $('tpl').value = APP.template; $('prefsErr').textContent = '';
+  pendingAccent = APP.accent || 'system'; renderSwatches(); show('prefs');
+}
+function cancelPrefs() { applyAccent(APP.accent); show('main'); render(); }
+async function savePrefs() {
+  const r = await pywebview.api.set_template($('tpl').value);
+  if (r.error) { $('prefsErr').textContent = r.error; return; }
+  const a = await pywebview.api.set_accent(pendingAccent);
+  if (a.error) { $('prefsErr').textContent = a.error; return; }
+  APP.template = r.template; APP.accent = a.accent;
+  show('main'); render(); if (CARD) selectCard(CARD.path, MANUAL);
+}
+
+// ----------------------------------------------------------------- boot
+document.addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('dragging'); });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('dragging'); });
+document.addEventListener('drop', e => { e.preventDefault(); setTimeout(() => document.body.classList.remove('dragging'), 50); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && VIEW === 'prefs') cancelPrefs();
+  else if (e.key === 'Escape' && VIEW !== 'main') show('main');
+  if (e.key === 'Enter' && VIEW === 'sheet') startCopy();
+});
+
+async function boot() {
+  APP = await pywebview.api.init();
+  if (APP.platform !== 'Darwin') document.body.classList.add('opaque');
+  applyAccent(APP.accent);
+  $('ver').textContent = 'v' + APP.version;
+  await refreshVolumes(); render();
+  pollTimer = setInterval(() => { if (VIEW === 'main' && !(RUN && RUN.running)) refreshVolumes(); }, 2500);
+  if (await pywebview.api.is_busy()) { RUN = {}; pollRun(); }
+}
+if (window.pywebview && window.pywebview.api) boot();
+else window.addEventListener('pywebviewready', boot);
+render();
+</script>
+</body>
+</html>

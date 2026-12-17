@@ -1,0 +1,4 @@
+pywebview>=5.3
+xxhash>=3.4
+pyinstaller>=6.5
+pillow>=10
