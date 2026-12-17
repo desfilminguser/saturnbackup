@@ -1,0 +1,28 @@
+name: Compila Desfilming Backup
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: bash build_mac.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: Desfilming-Backup-Mac, path: Desfilming-Backup-Mac.dmg }
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: choco install innosetup -y --no-progress
+      - run: .\build_windows.bat
+        shell: cmd
+      - uses: actions/upload-artifact@v4
+        with: { name: Desfilming-Backup-Windows, path: Desfilming-Backup-Windows-Setup.exe }
