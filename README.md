@@ -28,6 +28,36 @@ App d'escriptori (Mac i Windows) per bolcar targetes de càmera amb còpia verif
 - **Velocitat:** mentre copia, es mostra en directe la velocitat de transferència de la targeta als discos (per exemple, 412 MB/s). En acabar, se'n mostra la mitjana.
 - **Color d'accent:** es tria a *Preferències*. Pot ser el del sistema, un dels colors de macOS, el vermell de Desfilming o un color personalitzat. Cada ordinador recorda el seu.
 
+## Barra de menús (Mac)
+
+Per defecte, l'app viu a la **barra de menús**: una icona a dalt a la dreta i un panell que s'obre just a sota en clicar-la.
+
+- **En connectar una targeta**, el panell s'obre sol.
+- **Mentre copia o sincronitza**, la icona mostra el percentatge, i en acabar surt una notificació.
+- **Per tancar el panell**, clica fora o prem Esc; la feina continua.
+- **Per sortir de l'app**, fes clic dret a la icona i tria **Surt**, o clica **Surt** al peu del panell.
+- **Mode finestra:** si la preferiu en una finestra normal, es canvia a *Preferències → On viu l'app*.
+
+**Windows:** l'app viu a la **safata del sistema**, a baix a la dreta, al costat del rellotge. En clicar la icona, s'obre el panell just a sobre.
+- **Mentre copia o sincronitza**, la icona mostra un anell de progrés i, si hi passes el ratolí per sobre, el percentatge. En acabar surt un avís de Windows.
+- **Per sortir de l'app**, fes clic dret a la icona i tria **Surt**.
+- Si Windows amaga la icona dins la fletxa «^», es pot deixar fixa: arrossega-la cap a la barra de tasques, o activa-la a *Configuració → Personalització → Barra de tasques → Altres icones de la safata*.
+- També es pot canviar a mode finestra a *Preferències*.
+
+## Sincronitza (comparar dues carpetes)
+
+Pestanya **Sincronitza**: per exemple, el disc del projecte DMD → la carpeta de DMD al NAS.
+
+1. Crea una sincronització amb l'origen (on hi ha el material bo) i el destí. Queda desada per a la propera vegada.
+2. **Compara**. No es toca res: llegeix les dues carpetes i les classifica en:
+   - **Falten al destí:** és a l'origen i no al destí. Per defecte, es copia.
+   - **Versions diferents:** el mateix arxiu, amb contingut diferent als dos costats. Per defecte, guanya la versió més recent; obre-la per triar entre *la bona és la de l'origen*, *la del destí* o *no toquis res*.
+   - **Només al destí:** per defecte, es deixa com està. Si el marques, es copia a l'origen.
+   - Si un arxiu fa la mateixa mida a tots dos costats però té data diferent, en compara el contingut abans de decidir si és igual o diferent.
+3. A l'arbre pots desmarcar carpetes o arxius que no vulguis copiar. Les exclusions de carpetes es desen per a la propera vegada.
+4. **Sincronitza**. Cada arxiu es copia i es verifica. **No s'esborra mai res**: quan una versió en substitueix una altra, l'anterior es guarda a `_VERSIONS_ANTERIORS/<data>/` del mateix costat.
+5. Quan acaba, torna a comparar les dues carpetes i et diu si han quedat **exactament iguals** (o iguals excepte el que has deixat fora). L'informe es desa a `_INFORMES` del destí.
+
 ## Com s'utilitza
 
 1. **Connecta la targeta.** L'app la detecta sola (busca les carpetes `DCIM`, `PRIVATE`, `M4ROOT`, `XDROOT`, etc.) i en mostra la càmera, el nombre de clips, la mida i la data. També hi pots arrossegar una carpeta o triar-la a mà.

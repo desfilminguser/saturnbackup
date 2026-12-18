@@ -11,6 +11,8 @@ import time
 from pathlib import Path
 
 import core
+import sync as S
+import uuid
 
 
 def _config_dir() -> Path:
@@ -29,7 +31,8 @@ class Api:
         self._window = None
         self._cfg_path = _config_dir() / "config.json"
         self._cfg = {"destinations": [], "template": core.DEFAULT_TEMPLATE,
-                     "last": {}, "cards": {}, "accent": "system"}
+                     "last": {}, "cards": {}, "accent": "system",
+                     "pairs": [], "mode": "menubar"}
         try:
             self._cfg.update(json.loads(self._cfg_path.read_text(encoding="utf-8")))
         except (OSError, ValueError):
@@ -41,6 +44,16 @@ class Api:
         self._last_card: dict | None = None
         self._last_info: dict | None = None
         self._summary_cache: dict = {}
+        self._shell = None            # barra de menús (Mac), s'assigna des de main.py
+        self._dialog_open = False
+        self._cmp: S.Comparison | None = None
+        self._cmp_thread: threading.Thread | None = None
+        self._cmp_pair: str | None = None
+        self._sync: S.SyncJob | None = None
+        self._sync_thread: threading.Thread | None = None
+        self._sync_log: list[str] = []
+        self._sync_err: str | None = None
+        self._sync_skipped: set = set()
 
     # ------------------------------------------------------------ helpers
     def _save(self):
@@ -62,7 +75,11 @@ class Api:
         import webview
         if not self._window:
             return None
-        r = self._window.create_file_dialog(webview.FileDialog.FOLDER)
+        self._dialog_open = True
+        try:
+            r = self._window.create_file_dialog(webview.FileDialog.FOLDER)
+        finally:
+            self._dialog_open = False
         if not r:
             return None
         return r[0] if isinstance(r, (list, tuple)) else r
@@ -72,7 +89,8 @@ class Api:
         return {"platform": platform.system(), "version": core.APP_VERSION,
                 "template": self._cfg["template"], "default_template": core.DEFAULT_TEMPLATE,
                 "last": self._cfg.get("last", {}), "accent": self._cfg.get("accent", "system"),
-                "system_accent": self._system_accent()}
+                "system_accent": self._system_accent(),
+                "mode": self._cfg.get("mode", "menubar"), "menubar": bool(self._shell)}
 
     def _system_accent(self) -> str:
         """Color d'accent del sistema (macOS); a Windows, el blau per defecte."""
@@ -304,3 +322,184 @@ class Api:
             if Path(p).exists():
                 self.open_path(p)
         return True
+
+    # ================================================================ shell (barra de menús)
+    def panel_blur(self):
+        """La interfície ha perdut el focus: en mode barra de menús, s'amaga el panell."""
+        if self._shell and not self._dialog_open:
+            self._shell.hide()
+        return True
+
+    def hide_panel(self):
+        if self._shell:
+            self._shell.hide()
+        return True
+
+    def show_panel(self):
+        if self._shell:
+            self._shell.show()
+        return True
+
+    def set_status_text(self, text: str = ""):
+        if self._shell:
+            self._shell.set_title(text or "")
+        return True
+
+    def set_dialog_open(self, v: bool):
+        self._dialog_open = bool(v)
+        return True
+
+    def set_mode(self, mode: str):
+        if mode in ("menubar", "window"):
+            self._cfg["mode"] = mode
+            self._save()
+        return {"ok": True, "restart": True}
+
+    def quit(self):
+        if self.is_busy() or self.sync_busy():
+            return {"error": "Hi ha una còpia en marxa. Atura-la abans de sortir."}
+        if self._shell is not None and hasattr(self._shell, "stop"):
+            self._shell.stop()
+        if self._window:
+            threading.Thread(target=self._window.destroy, daemon=True).start()
+        return {"ok": True}
+
+    def notify(self, title: str, message: str):
+        if self._shell is not None and hasattr(self._shell, "notify"):
+            self._shell.notify(title, message)      # Windows: avís de la safata
+        elif platform.system() == "Darwin":
+            esc = lambda t: str(t).replace("\\", "\\\\").replace('"', '\\"')
+            try:
+                subprocess.Popen(["osascript", "-e",
+                                  f'display notification "{esc(message)}" with title "{esc(title)}" sound name "Glass"'])
+            except Exception:
+                pass
+        return True
+
+    # ================================================================ sincronització
+    def pick_folder(self):
+        return self._pick("Tria una carpeta")
+
+    def _pair(self, pid):
+        return next((p for p in self._cfg["pairs"] if p["id"] == pid), None)
+
+    def sync_pairs(self):
+        out = []
+        for p in self._cfg["pairs"]:
+            q = dict(p)
+            q["src_ok"] = Path(p["src"]).is_dir()
+            q["dst_ok"] = Path(p["dst"]).is_dir()
+            q["src_name"] = Path(p["src"]).name
+            q["dst_name"] = Path(p["dst"]).name
+            q["src_vol"] = Path(core.volume_of(Path(p["src"])) or "").name or Path(p["src"]).name
+            q["dst_vol"] = Path(core.volume_of(Path(p["dst"])) or "").name or Path(p["dst"]).name
+            out.append(q)
+        return out
+
+    def save_pair(self, pair: dict):
+        src, dst = str(pair.get("src") or ""), str(pair.get("dst") or "")
+        if not src or not dst:
+            return {"error": "Tria les dues carpetes."}
+        if Path(src).resolve() == Path(dst).resolve():
+            return {"error": "L'origen i el destí no poden ser la mateixa carpeta."}
+        pid = pair.get("id") or uuid.uuid4().hex[:8]
+        p = self._pair(pid)
+        if p is None:
+            p = {"id": pid, "excluded": [], "deep": False}
+            self._cfg["pairs"].append(p)
+        p.update({"name": (pair.get("name") or Path(src).name).strip(), "src": src, "dst": dst,
+                  "deep": bool(pair.get("deep", p.get("deep", False)))})
+        self._save()
+        return {"ok": True, "id": pid}
+
+    def delete_pair(self, pid: str):
+        self._cfg["pairs"] = [p for p in self._cfg["pairs"] if p["id"] != pid]
+        self._save()
+        return True
+
+    def sync_compare(self, pid: str, deep: bool = False):
+        if self.sync_busy():
+            return {"error": "Ja hi ha una sincronització en marxa."}
+        p = self._pair(pid)
+        if not p:
+            return {"error": "No es troba aquesta sincronització."}
+        if self._cmp and not self._cmp.finished:
+            self._cmp.cancel_event.set()
+        self._cmp = S.Comparison(Path(p["src"]), Path(p["dst"]), deep=bool(deep))
+        self._cmp_pair = pid
+        self._cmp_thread = threading.Thread(target=self._cmp.run, daemon=True)
+        self._cmp_thread.start()
+        return {"ok": True}
+
+    def sync_compare_progress(self):
+        c = self._cmp
+        if not c:
+            return {"finished": True, "error": "Cap comparació en marxa."}
+        out = c.progress()
+        if c.finished and not c.error:
+            p = self._pair(self._cmp_pair) or {}
+            out["summary"] = c.summary()
+            out["tree"] = c.tree()
+            out["excluded"] = p.get("excluded", [])
+        return out
+
+    def sync_cancel(self):
+        if self._cmp and not self._cmp.finished:
+            self._cmp.cancel_event.set()
+        if self._sync:
+            self._sync.cancel()
+        return True
+
+    def sync_busy(self):
+        return bool(self._sync_thread and self._sync_thread.is_alive())
+
+    def sync_run(self, pid: str, actions: dict, excluded: list):
+        if self.sync_busy():
+            return {"error": "Ja hi ha una sincronització en marxa."}
+        p = self._pair(pid)
+        if not p or not self._cmp or self._cmp_pair != pid or not self._cmp.finished:
+            return {"error": "Torna a comparar les carpetes abans de sincronitzar."}
+        p["excluded"] = sorted(set(excluded or []))
+        self._save()
+        todo = {k: v for k, v in (actions or {}).items() if v != S.A_SKIP}
+        if not todo:
+            return {"error": "No hi ha res marcat per copiar."}
+        self._sync_skipped = {k for k, v in (actions or {}).items() if v == S.A_SKIP}
+        self._sync_log, self._sync_err = [], None
+        self._sync = S.SyncJob(Path(p["src"]), Path(p["dst"]), self._cmp.entries, todo,
+                               log=self._sync_log.append)
+
+        def run():
+            try:
+                self._sync.run()
+            except ValueError as e:
+                self._sync_err = str(e)
+            except Exception as e:  # noqa
+                self._sync_err = f"Error inesperat: {e}"
+
+        self._sync_thread = threading.Thread(target=run, daemon=True)
+        self._sync_thread.start()
+        return {"ok": True, "files": len(todo)}
+
+    def sync_progress(self):
+        j = self._sync
+        if not j:
+            return {"running": False}
+        p = j.prog
+        running = self.sync_busy()
+        frac = min(1.0, p.done_bytes / p.total_bytes) if p.total_bytes else (1.0 if not running else 0.0)
+        out = {"running": running, "phase": p.phase, "fraction": frac,
+               "files_done": p.done_files, "files_total": p.total_files,
+               "bytes_done": p.done_bytes // 2, "bytes_total": p.total_bytes // 2,
+               "speed": p.xfer_speed if running else 0.0,
+               "avg_speed": (p.xfer_bytes / p.xfer_time) if p.xfer_time > 0 else 0.0,
+               "eta": p.eta, "current": p.current, "error": self._sync_err, "log": self._sync_log[-200:]}
+        if not running:
+            s = j.summary()
+            rem = [e.rel for e in getattr(j, "after_entries", [])]
+            s["identical_except_skipped"] = bool(rem) and all(r in self._sync_skipped for r in rem)
+            s["remaining_count"] = len(rem)
+            out["summary"] = s
+            out["report"] = str(j.report) if j.report else None
+            out["src"], out["dst"] = str(j.src), str(j.dst)
+        return out

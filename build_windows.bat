@@ -9,6 +9,8 @@ pip install -r requirements.txt
 pyinstaller --noconfirm --clean --windowed --name "Desfilming Backup" ^
   --icon "%CD%\app\icon.png" ^
   --add-data "%CD%\app\ui;ui" ^
+  --add-data "%CD%\app\icon.png;." ^
+  --hidden-import pystray._win32 ^
   --paths app ^
   app\main.py
 if exist "%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" (

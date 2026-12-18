@@ -158,10 +158,82 @@ code { font: 12px ui-monospace, Menlo, Consolas, monospace; background: var(--fi
 .sw.custom { background: conic-gradient(from 90deg, #fff, #999, #333, #fff); }
 .swlabel { font-size: 12px; color: var(--text2); margin-left: 4px; }
 .tokens { font-size: 12px; color: var(--text2); line-height: 1.9; margin-top: 10px; }
+
+/* Pestanyes */
+.tabs { display: flex; justify-content: center; padding: 14px 24px 4px; }
+.seg { display: inline-flex; background: var(--fill2); border-radius: 8px; padding: 2px; gap: 2px; }
+.seg button { border: none; box-shadow: none; background: transparent; padding: 4px 16px; border-radius: 6px;
+  font-size: 12.5px; color: var(--text2); }
+.seg button.on { background: var(--btn-hover); color: var(--text); box-shadow: 0 .5px 2px rgba(0,0,0,.18); }
+.seg.small button { padding: 2px 9px; font-size: 11.5px; }
+
+/* Sincronització */
+.pair { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.pair + .pair { border-top: 1px solid var(--sep); }
+.pair .pp { display: flex; align-items: center; gap: 0; flex: none; color: var(--text3); }
+.pair .pp span { font-size: 13px; margin: 0 -4px; }
+.pair .grow { flex: 1; min-width: 0; }
+.pair .name { font-size: 15px; font-weight: 500; }
+.pair .sub { font-size: 11.5px; color: var(--text3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.duo { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 4px 0 2px; }
+.duo .side { text-align: center; width: 150px; }
+.duo .side .nm { font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.duo .side .pt { font-size: 11px; color: var(--text3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.duo canvas.duo-ps { width: 92px; height: 92px; margin: 0 auto -4px; }
+.duo .arrow { color: var(--text3); font-size: 20px; margin-top: -20px; }
+.pathrow { display: flex; gap: 8px; align-items: center; }
+.pathrow .path { flex: 1; min-width: 0; font-size: 12.5px; padding: 6px 9px; border-radius: 7px; background: var(--field);
+  border: .5px solid var(--field-border); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text2); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 16px; }
+.chip { font-size: 12px; padding: 4px 10px; border-radius: 20px; background: var(--fill); border: .5px solid var(--sep); }
+.chip b { font-weight: 600; }
+.chip.on { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.chip .k { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+.k.nou { background: var(--accent); } .k.diferent { background: var(--orange); } .k.nomes_desti { background: var(--text3); }
+.stree { margin-top: 12px; border: .5px solid var(--sep); border-radius: 10px; background: var(--fill); padding: 6px 4px;
+  max-height: 340px; overflow: auto; }
+.srow { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 6px; font-size: 12.5px; min-height: 26px; }
+.srow:hover { background: var(--fill); }
+.srow .chev { width: 14px; text-align: center; color: var(--text3); font-size: 10px; flex: none; transition: transform .12s; }
+.srow .chev.open { transform: rotate(90deg); }
+.srow svg { width: 15px; height: 15px; flex: none; color: var(--text3); }
+.srow .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.srow .st { font-size: 11px; color: var(--text3); white-space: nowrap; }
+.srow.off .nm { color: var(--text3); text-decoration: line-through; text-decoration-color: var(--text3); }
+.srow .badge { font-size: 10.5px; padding: 1px 6px; border-radius: 10px; background: var(--fill2); color: var(--text2); white-space: nowrap; }
+.srow .badge.nou { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+.srow .badge.diferent { background: color-mix(in srgb, var(--orange) 20%, transparent); color: var(--orange); }
+.vers { margin: 2px 0 6px; padding: 8px 10px; border-radius: 8px; background: var(--fill); font-size: 11.5px; }
+.vers .vr { display: flex; justify-content: space-between; gap: 10px; color: var(--text2); padding: 1px 0; }
+.vers .vr b { color: var(--text); font-weight: 500; }
+.vers .newer { color: var(--green); font-weight: 500; }
+.vers .seg { margin-top: 6px; }
+input[type=checkbox] { accent-color: var(--accent); width: 14px; height: 14px; margin: 0; flex: none; }
+.sumbar { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.sumbar .txt { flex: 1; font-size: 12.5px; color: var(--text2); line-height: 1.4; }
+.sumbar .txt b { color: var(--text); font-weight: 600; }
+.banner { margin-top: 16px; padding: 12px 14px; border-radius: 10px; font-size: 13.5px; display: flex; gap: 10px; align-items: center; }
+.banner.ok { background: color-mix(in srgb, var(--green) 16%, transparent); }
+.banner.warn { background: color-mix(in srgb, var(--orange) 16%, transparent); }
+.empty { color: var(--text2); font-size: 13px; padding: 10px 0; line-height: 1.5; }
+.morebtn { margin: 4px 0 4px 40px; }
+/* Diàleg propi (els de sistema tancarien el panell de la barra de menús) */
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.25); display: none; place-items: center; z-index: 10; }
+.modal.on { display: grid; }
+.modal .box { width: 340px; background: var(--opaque-bg); border-radius: 14px; padding: 20px; box-shadow: 0 12px 40px rgba(0,0,0,.35);
+  border: .5px solid var(--btn-border); }
+.modal h3 { margin: 0 0 6px; font-size: 15px; font-family: var(--font-display); }
+.modal p { margin: 0; color: var(--text2); font-size: 13px; line-height: 1.45; }
+.modal .actions { margin-top: 18px; }
+.radio { display: flex; gap: 18px; margin-top: 6px; font-size: 13px; }
+.radio label { display: flex; align-items: center; gap: 6px; color: var(--text); font-weight: 400; font-size: 13px; }
 </style>
 </head>
 <body>
 <div class="app">
+  <nav class="tabs" id="tabs">
+    <div class="seg"><button id="tab_main" class="on" onclick="goTab('main')">Targetes</button><button id="tab_sync" onclick="goTab('sync')">Sincronitza</button></div>
+  </nav>
   <!-- ===================== VISTA PRINCIPAL ===================== -->
   <div id="main" class="scroll">
     <section>
@@ -197,6 +269,62 @@ code { font: 12px ui-monospace, Menlo, Consolas, monospace; background: var(--fi
       <div class="label">També connectats</div>
       <div id="others"></div>
     </section>
+  </div>
+
+  <!-- ===================== SINCRONITZA ===================== -->
+  <div id="sync" class="scroll hidden">
+    <!-- llista de sincronitzacions -->
+    <div id="sv_list">
+      <section>
+        <div class="label">Sincronitzacions desades</div>
+        <div id="pairs"></div>
+        <button class="link" onclick="editPair()">Nova sincronització…</button>
+      </section>
+      <section>
+        <div class="empty">Compara dues carpetes (per exemple, el disc de <b>DMD</b> i la carpeta de DMD al NAS),
+          mostra què hi falta i quines versions són diferents, i copia només el que triïs. No s'esborra mai res:
+          quan una versió en substitueix una altra, l'anterior es guarda a <code>_VERSIONS_ANTERIORS</code>.</div>
+      </section>
+    </div>
+
+    <!-- editor -->
+    <div id="sv_edit" class="sheet hidden">
+      <section>
+        <h2 id="pe_title">Nova sincronització</h2>
+        <div class="crumb">L'origen és on hi ha el material bo; el destí, on vols que quedi la còpia.</div>
+        <div class="field" style="margin-top:20px"><label>Nom</label><input type="text" id="pe_name" placeholder="DMD → NAS" spellcheck="false"></div>
+        <div class="field" style="margin-top:14px"><label>Origen</label>
+          <div class="pathrow"><div class="path" id="pe_src">Cap carpeta triada</div><button onclick="pickPair('src')">Tria…</button></div>
+          <div class="hint">Per exemple, la carpeta del projecte al disc dur.</div></div>
+        <div class="field" style="margin-top:14px"><label>Destí</label>
+          <div class="pathrow"><div class="path" id="pe_dst">Cap carpeta triada</div><button onclick="pickPair('dst')">Tria…</button></div>
+          <div class="hint">Per exemple, la carpeta del projecte al NAS (muntat al Finder).</div></div>
+        <div class="err" id="pe_err"></div>
+        <div class="actions">
+          <button class="link quiet hidden" id="pe_del" onclick="deletePair()">Elimina</button>
+          <div class="spacer"></div>
+          <button onclick="showSync('list')">Cancel·la</button>
+          <button class="primary" onclick="savePair()">Desa i compara</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- comparació -->
+    <div id="sv_cmp" class="hidden">
+      <section>
+        <button class="link quiet" onclick="leaveCmp()">‹ Sincronitzacions</button>
+        <div class="duo" id="duo"></div>
+        <div class="status" id="cmpStatus" style="text-align:center"></div>
+        <div id="cmpProg" class="hidden">
+          <div class="prog-head" id="cmpHead"></div>
+          <div class="prog-row"><div class="bar" id="cmpBar"><i></i></div><div class="eta" id="cmpEta"></div></div>
+        </div>
+        <div class="chips" id="chips"></div>
+        <div id="treeWrap"></div>
+        <div id="cmpBottom"></div>
+        <details id="sLogBox" class="hidden"><summary>Registre</summary><pre class="log" id="sLog"></pre></details>
+      </section>
+    </div>
   </div>
 
   <!-- ===================== NOU BOLCAT ===================== -->
@@ -254,8 +382,16 @@ code { font: 12px ui-monospace, Menlo, Consolas, monospace; background: var(--fi
         <label>Color d'accent d'aquest ordinador</label>
         <div class="swatches" id="swatches"></div>
       </div>
+      <div class="field hidden" style="margin-top:22px" id="modeField">
+        <label>On viu l'app</label>
+        <div class="radio">
+          <label><input type="radio" name="mode" value="menubar"> <span id="modeLabel">A la barra de menús</span></label>
+          <label><input type="radio" name="mode" value="window"> En una finestra</label>
+        </div>
+        <div class="hint" id="modeHint">El canvi s'aplica el pròxim cop que obris l'app.</div>
+      </div>
       <div class="field" style="margin-top:22px">
-        <label>Estructura de carpetes</label>
+        <label>Estructura de carpetes dels bolcats</label>
         <input type="text" id="tpl" spellcheck="false">
         <div class="tokens">
           Camps: <code>{client}</code> <code>{projecte}</code> <code>{data}</code> <code>{data_curta}</code>
@@ -275,9 +411,12 @@ code { font: 12px ui-monospace, Menlo, Consolas, monospace; background: var(--fi
 
   <footer id="footer">
     <button class="link quiet" onclick="openPrefs()">Preferències</button>
-    <span class="faint" id="ver"></span>
+    <span><span class="faint" id="ver"></span>
+      <button class="link quiet hidden" id="quitBtn" style="margin-left:14px" onclick="quitApp()">Surt</button></span>
   </footer>
 </div>
+<div class="modal" id="modal"><div class="box"><h3 id="mTitle"></h3><p id="mMsg"></p>
+  <div class="actions"><div class="spacer"></div><button id="mNo">Cancel·la</button><button class="primary" id="mYes">D'acord</button></div></div></div>
 <div class="drop-hint">Deixa anar la carpeta de la targeta</div>
 
 <script src="particles.js"></script>
@@ -322,8 +461,10 @@ function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','
 function joinNames(a) { return a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' ni a ' + a[a.length - 1]; }
 function show(v) {
   VIEW = v;
-  for (const id of ['main', 'sheet', 'prefs']) $(id).classList.toggle('hidden', id !== v);
-  $('footer').classList.toggle('hidden', v !== 'main');
+  for (const id of ['main', 'sheet', 'prefs', 'sync']) $(id).classList.toggle('hidden', id !== v);
+  $('footer').classList.toggle('hidden', !(v === 'main' || v === 'sync'));
+  $('tabs').classList.toggle('hidden', !(v === 'main' || v === 'sync'));
+  $('tab_main').classList.toggle('on', v === 'main'); $('tab_sync').classList.toggle('on', v === 'sync');
 }
 
 // ----------------------------------------------------------------- render
@@ -458,9 +599,17 @@ function renderDrives() {
 function render() { renderCard(); renderDrives(); if (!RUN) $('progress').classList.add('hidden'); }
 
 // ----------------------------------------------------------------- data
+let KNOWN_CARDS = null;
 async function refreshVolumes() {
   if (!window.pywebview) return;
   VOLS = await pywebview.api.volumes();
+  const now = new Set(VOLS.cards.map(c => c.path));
+  if (KNOWN_CARDS && [...now].some(p => !KNOWN_CARDS.has(p))) {
+    // s'ha connectat una targeta nova: obre el panell i porta'l a la pestanya de targetes
+    if (VIEW === 'sync' && !(SYNC.run && SYNC.run.running)) show('main');
+    pywebview.api.show_panel();
+  }
+  KNOWN_CARDS = now;
   if (!RUN) {
     const still = CARD && (MANUAL || VOLS.cards.some(c => c.path === CARD.path));
     if (!still) {
@@ -531,10 +680,18 @@ async function pollRun() {
   const p = await pywebview.api.progress();
   RUN = Object.assign(RUN || {}, p);
   render();
+  setStatusText(p.running ? Math.round((p.fraction || 0) * 100) + '%' : '');
   if (p.running) setTimeout(pollRun, 300);
-  else if (CARD) { const s = await pywebview.api.scan_card(CARD.path); if (!s.error) { CARD = s; render(); } }
+  else {
+    const sm = p.summary || {};
+    if (sm.total != null) pywebview.api.notify(CARD ? CARD.name : 'Còpia',
+      sm.error ? `${sm.error} fitxers han fallat. No formatis la targeta.` :
+      sm['cancel·lat'] ? 'Còpia aturada. La targeta no està copiada sencera.' :
+      'Còpia verificada. Ja pots formatar la targeta.');
+    if (CARD) { const s = await pywebview.api.scan_card(CARD.path); if (!s.error) { CARD = s; render(); } }
+  }
 }
-async function cancelCopy() { if (confirm('Vols aturar la còpia? Els fitxers ja verificats es conserven.')) pywebview.api.cancel(); }
+async function cancelCopy() { if (await ask('Aturar la còpia?', 'Els fitxers ja verificats es conserven. La targeta no quedarà copiada sencera.', 'Atura')) pywebview.api.cancel(); }
 function openReport() { if (RUN?.reports?.length) pywebview.api.open_path(RUN.reports[0]); }
 function reveal() { if (RUN?.dest_dirs) pywebview.api.reveal(RUN.dest_dirs); }
 async function finishRun() {
@@ -577,16 +734,395 @@ function pickAccent(v, fromPicker) {
 // ----------------------------------------------------------------- prefs
 function openPrefs() {
   $('tpl').value = APP.template; $('prefsErr').textContent = '';
-  pendingAccent = APP.accent || 'system'; renderSwatches(); show('prefs');
+  pendingAccent = APP.accent || 'system'; renderSwatches();
+  $('modeField').classList.toggle('hidden', !['Darwin', 'Windows'].includes(APP.platform));
+  $('modeLabel').textContent = APP.platform === 'Windows' ? 'A la safata del sistema' : 'A la barra de menús';
+  document.querySelectorAll('input[name=mode]').forEach(r => r.checked = r.value === (APP.mode || 'menubar'));
+  show('prefs');
 }
-function cancelPrefs() { applyAccent(APP.accent); show('main'); render(); }
+function cancelPrefs() { applyAccent(APP.accent); show(LAST_TAB); render(); }
 async function savePrefs() {
   const r = await pywebview.api.set_template($('tpl').value);
   if (r.error) { $('prefsErr').textContent = r.error; return; }
   const a = await pywebview.api.set_accent(pendingAccent);
   if (a.error) { $('prefsErr').textContent = a.error; return; }
   APP.template = r.template; APP.accent = a.accent;
-  show('main'); render(); if (CARD) selectCard(CARD.path, MANUAL);
+  const m = document.querySelector('input[name=mode]:checked');
+  if (m && m.value !== APP.mode) {
+    await pywebview.api.set_mode(m.value); APP.mode = m.value;
+    await ask('Canvi desat', 'Tanca i torna a obrir Desfilming Backup perquè s’apliqui.', 'D’acord', true);
+  }
+  show(LAST_TAB); render(); if (CARD) selectCard(CARD.path, MANUAL);
+}
+
+// ----------------------------------------------------------------- general
+let LAST_TAB = 'main';
+function goTab(t) { LAST_TAB = t; show(t); if (t === 'main') render(); else renderSync(); }
+let _statusText = null;
+function setStatusText(t) { if (t !== _statusText) { _statusText = t; pywebview.api.set_status_text(t); } }
+function ask(title, msg, okLabel, onlyOk) {
+  return new Promise(res => {
+    $('mTitle').textContent = title; $('mMsg').textContent = msg;
+    $('mYes').textContent = okLabel || 'D’acord'; $('mNo').classList.toggle('hidden', !!onlyOk);
+    $('modal').classList.add('on');
+    const done = v => { $('modal').classList.remove('on'); $('mYes').onclick = $('mNo').onclick = null; res(v); };
+    $('mYes').onclick = () => done(true); $('mNo').onclick = () => done(false);
+  });
+}
+async function quitApp() {
+  const r = await pywebview.api.quit();
+  if (r.error) ask('No es pot sortir ara', r.error, 'D’acord', true);
+}
+function fmtWhen(t) {
+  if (!t) return '';
+  const d = new Date(t * 1000), p = n => String(n).padStart(2, '0');
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${String(d.getFullYear()).slice(2)} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function fmtN(n) { return Number(n || 0).toLocaleString('ca-ES'); }
+
+// ----------------------------------------------------------------- sincronització
+const SYNC = {
+  view: 'list', pairs: [], pair: null, edit: null,
+  cmp: null,            // {summary, tree}
+  nodes: new Map(),     // rel -> node
+  files: [],            // tots els fitxers amb diferències
+  dec: new Map(),       // rel -> acció triada
+  excl: new Set(),      // rutes excloses (es desen)
+  open: new Set(['']),  // carpetes desplegades
+  vopen: new Set(),     // fitxers amb el detall de versions obert
+  filter: 'all', more: new Map(),
+  run: null,
+};
+const STATUS_LABEL = {nou: 'Falta al destí', diferent: 'Versions diferents', nomes_desti: 'Només al destí'};
+
+function showSync(v) {
+  SYNC.view = v;
+  for (const id of ['list', 'edit', 'cmp']) $('sv_' + id).classList.toggle('hidden', id !== v);
+}
+function renderSync() {
+  if (SYNC.view === 'list') renderPairs();
+  else if (SYNC.view === 'cmp') renderCmp();
+}
+async function loadPairs() { SYNC.pairs = await pywebview.api.sync_pairs(); if (SYNC.view === 'list') renderPairs(); }
+function psCanvas(key, cls, n) { return `<canvas class="ps ${cls}" data-n="${n}" data-key="${esc(key)}"></canvas>`; }
+
+function renderPairs() {
+  $('pairs').innerHTML = SYNC.pairs.length ? SYNC.pairs.map(p => `
+    <div class="pair">
+      <div class="pp">${psCanvas('drive:' + p.src_vol, 'drive-ps', 220)}<span>→</span>${psCanvas('drive:' + p.dst_vol, 'drive-ps', 220)}</div>
+      <div class="grow">
+        <div class="name">${esc(p.name)}</div>
+        <div class="sub">${esc(p.src_vol)} · ${esc(p.src_name)} → ${esc(p.dst_vol)} · ${esc(p.dst_name)}</div>
+        <div class="sub">${!p.src_ok ? '<span style="color:var(--orange)">Origen no connectat</span>' : !p.dst_ok ? '<span style="color:var(--orange)">Destí no connectat</span>' : (p.excluded && p.excluded.length ? `${p.excluded.length} exclusions desades` : '')}</div>
+      </div>
+      <button class="icon" title="Edita" onclick="editPair('${p.id}')">⋯</button>
+      <button class="${p.src_ok && p.dst_ok ? 'primary' : ''}" ${p.src_ok && p.dst_ok ? '' : 'disabled'} onclick="openCmp('${p.id}')">Compara</button>
+    </div>`).join('') : '<div class="empty">Encara no n’hi ha cap.</div>';
+  Particles.scan($('pairs'));
+}
+
+function editPair(id) {
+  const p = id ? SYNC.pairs.find(x => x.id === id) : null;
+  SYNC.edit = p ? {id: p.id, name: p.name, src: p.src, dst: p.dst} : {name: '', src: '', dst: ''};
+  $('pe_title').textContent = p ? 'Edita la sincronització' : 'Nova sincronització';
+  $('pe_name').value = SYNC.edit.name; $('pe_err').textContent = '';
+  $('pe_src').textContent = SYNC.edit.src || 'Cap carpeta triada';
+  $('pe_dst').textContent = SYNC.edit.dst || 'Cap carpeta triada';
+  $('pe_del').classList.toggle('hidden', !p);
+  showSync('edit');
+}
+async function pickPair(side) {
+  const p = await pywebview.api.pick_folder();
+  if (!p) return;
+  SYNC.edit[side] = p; $('pe_' + side).textContent = p;
+  if (side === 'src' && !$('pe_name').value.trim()) $('pe_name').value = p.split(/[\\/]/).pop();
+}
+async function savePair() {
+  SYNC.edit.name = $('pe_name').value.trim();
+  const r = await pywebview.api.save_pair(SYNC.edit);
+  if (r.error) { $('pe_err').textContent = r.error; return; }
+  await loadPairs(); openCmp(r.id);
+}
+async function deletePair() {
+  if (!await ask('Eliminar aquesta sincronització?', 'Només s’esborra de la llista. Les carpetes i els arxius no es toquen.', 'Elimina')) return;
+  await pywebview.api.delete_pair(SYNC.edit.id); await loadPairs(); showSync('list');
+}
+function leaveCmp() {
+  if (SYNC.run && SYNC.run.running) return;
+  pywebview.api.sync_cancel(); SYNC.cmp = null; showSync('list'); loadPairs();
+}
+
+// ---- comparació
+async function openCmp(id, keepDecisions) {
+  SYNC.pair = SYNC.pairs.find(x => x.id === id) || SYNC.pair;
+  if (!keepDecisions) { SYNC.dec = new Map(); SYNC.open = new Set(['']); SYNC.vopen = new Set(); SYNC.filter = 'all'; }
+  SYNC.cmp = null; SYNC.run = null; SYNC.more = new Map();
+  showSync('cmp'); renderCmp();
+  const r = await pywebview.api.sync_compare(id, false);
+  if (r.error) { $('cmpStatus').textContent = r.error; return; }
+  pollCmp();
+}
+async function pollCmp() {
+  const p = await pywebview.api.sync_compare_progress();
+  if (!p.finished) { SYNC.cmpProg = p; renderCmp(); setTimeout(pollCmp, 250); return; }
+  SYNC.cmpProg = null;
+  if (p.error) { SYNC.cmpErr = p.error; renderCmp(); return; }
+  SYNC.cmpErr = null;
+  SYNC.cmp = {summary: p.summary, tree: p.tree};
+  SYNC.excl = new Set(p.excluded || []);
+  indexTree(p.tree);
+  renderCmp();
+}
+function indexTree(root) {
+  SYNC.nodes = new Map(); SYNC.files = [];
+  (function walk(n, parent) {
+    n.parent = parent; SYNC.nodes.set(n.rel, n);
+    if (n.dir) { n.files = []; for (const c of n.children) { walk(c, n); if (c.dir) n.files.push(...c.files); else n.files.push(c); } }
+    else SYNC.files.push(n);
+  })(root, null);
+}
+function ancestors(rel) { const out = []; let r = rel; while (r) { const i = r.lastIndexOf('/'); r = i < 0 ? '' : r.slice(0, i); out.push(r); } return out; }
+function isExcl(rel) { return SYNC.excl.has(rel) || ancestors(rel).some(a => a && SYNC.excl.has(a)); }
+function includeAct(f) { return f.status === 'nou' ? 'copia' : f.status === 'diferent' ? (f.newer === 'desti' ? 'desti' : 'origen') : 'porta'; }
+function act(f) { return isExcl(f.rel) ? 'omet' : (SYNC.dec.get(f.rel) ?? f.action); }
+function visible(f) { return SYNC.filter === 'all' || f.status === SYNC.filter; }
+function unexclude(rel) {
+  for (const r of [...SYNC.excl]) if (r === rel || r.startsWith(rel + '/')) SYNC.excl.delete(r);
+  // si un avantpassat estava exclòs, s'exclouen els germans en lloc seu
+  const path = [rel, ...ancestors(rel)].filter(x => x !== '');
+  for (let i = path.length - 1; i >= 1; i--) {
+    const a = path[i];
+    if (SYNC.excl.has(a)) {
+      SYNC.excl.delete(a);
+      for (const c of SYNC.nodes.get(a).children) if (c.rel !== path[i - 1]) SYNC.excl.add(c.rel);
+    }
+  }
+}
+function toggleNode(rel) {
+  const n = SYNC.nodes.get(rel);
+  const files = (n.dir ? n.files : [n]).filter(visible);
+  const allOn = files.every(f => act(f) !== 'omet');
+  if (allOn) {
+    if (SYNC.filter === 'all' && (n.dir || n.status === 'nou')) {
+      for (const r of [...SYNC.excl]) if (r.startsWith(rel + '/')) SYNC.excl.delete(r);
+      SYNC.excl.add(rel);
+    }
+    files.forEach(f => SYNC.dec.set(f.rel, 'omet'));
+  } else {
+    unexclude(rel);
+    files.forEach(f => { unexclude(f.rel); SYNC.dec.set(f.rel, includeAct(f)); });
+  }
+  renderTree(); renderBottom();
+}
+function setVersion(rel, v) {
+  if (v !== 'omet') unexclude(rel);
+  SYNC.dec.set(rel, v); renderTree(); renderBottom();
+}
+function toggleOpen(rel) { SYNC.open.has(rel) ? SYNC.open.delete(rel) : SYNC.open.add(rel); renderTree(); }
+function toggleV(rel) { SYNC.vopen.has(rel) ? SYNC.vopen.delete(rel) : SYNC.vopen.add(rel); renderTree(); }
+function setFilter(f) { SYNC.filter = f; renderChips(); renderTree(); }
+function setAll(on) {
+  const files = SYNC.files.filter(visible);
+  if (on) files.forEach(f => { unexclude(f.rel); SYNC.dec.set(f.rel, includeAct(f)); });
+  else files.forEach(f => SYNC.dec.set(f.rel, 'omet'));
+  renderTree(); renderBottom();
+}
+
+function renderDuo() {
+  const p = SYNC.pair; if (!p) return;
+  if ($('duo').dataset.pid === p.id) return;
+  $('duo').dataset.pid = p.id;
+  $('duo').innerHTML = `
+    <div class="side">${psCanvas('drive:' + p.src_vol, 'duo-ps', 900)}<div class="nm">${esc(p.src_vol)}</div><div class="pt">${esc(p.src_name)}</div></div>
+    <div class="arrow">→</div>
+    <div class="side">${psCanvas('drive:' + p.dst_vol, 'duo-ps', 900)}<div class="nm">${esc(p.dst_vol)}</div><div class="pt">${esc(p.dst_name)}</div></div>`;
+  Particles.scan($('duo'));
+}
+function spinDuo(speed, active) {
+  const p = SYNC.pair; if (!p) return;
+  Particles.setSpeed('drive:' + p.src_vol, speed, active); Particles.setSpeed('drive:' + p.dst_vol, speed, active);
+}
+
+function renderCmp() {
+  renderDuo();
+  const st = $('cmpStatus'), prog = $('cmpProg');
+  if (SYNC.cmpErr) { st.textContent = SYNC.cmpErr; prog.classList.add('hidden'); $('chips').innerHTML = $('treeWrap').innerHTML = $('cmpBottom').innerHTML = ''; return; }
+  if (!SYNC.cmp) {
+    const p = SYNC.cmpProg || {phase: 'Preparant…'};
+    st.textContent = '';
+    prog.classList.remove('hidden');
+    $('cmpHead').textContent = p.phase === 'Comprovant el contingut'
+      ? 'Comprovant el contingut de les versions dubtoses…'
+      : `${p.phase || 'Preparant'}… ${p.counted ? fmtN(p.counted) + ' fitxers' : ''}`;
+    const bar = $('cmpBar'); bar.className = 'bar';
+    bar.firstElementChild.style.width = p.hash_total ? (100 * p.hash_done / p.hash_total).toFixed(1) + '%' : '30%';
+    $('cmpEta').textContent = '';
+    $('chips').innerHTML = $('treeWrap').innerHTML = '';
+    $('cmpBottom').innerHTML = '<div class="actions"><div class="spacer"></div><button onclick="leaveCmp()">Cancel·la</button></div>';
+    spinDuo(0, false);
+    return;
+  }
+  const s = SYNC.cmp.summary;
+  if (!SYNC.run) prog.classList.add('hidden');
+  if (s.identical) {
+    st.innerHTML = '<span class="dot green" style="display:inline-block;margin-right:6px"></span>Les dues carpetes són idèntiques.';
+    $('chips').innerHTML = ''; $('treeWrap').innerHTML = '';
+    $('cmpBottom').innerHTML = `<div class="empty" style="text-align:center">${fmtN(s.equal)} fitxers · ${fmtBytes(s.equal_bytes)}</div>
+      <div class="actions"><div class="spacer"></div><button onclick="openCmp(SYNC.pair.id)">Torna a comparar</button></div>`;
+    return;
+  }
+  st.textContent = `${fmtN(s.equal)} fitxers ja són iguals (${fmtBytes(s.equal_bytes)}).`;
+  renderChips();
+  if (!$('stree')) $('treeWrap').innerHTML = '<div class="stree" id="stree"></div>';
+  renderTree(); renderBottom();
+}
+function renderChips() {
+  const s = SYNC.cmp.summary, c = s.counts, b = s.bytes;
+  const chip = (k, label, n, bytes) => n ? `<button class="chip ${SYNC.filter === k ? 'on' : ''}" onclick="setFilter('${k}')">${k !== 'all' ? `<span class="k ${k}"></span>` : ''}${label} <b>${fmtN(n)}</b>${bytes ? ' · ' + fmtBytes(bytes) : ''}</button>` : '';
+  $('chips').innerHTML = chip('all', 'Tot', c.nou + c.diferent + c.nomes_desti) +
+    chip('nou', 'Falten al destí', c.nou, b.nou) + chip('diferent', 'Versions diferents', c.diferent) +
+    chip('nomes_desti', 'Només al destí', c.nomes_desti, b.nomes_desti) +
+    `<span class="spacer" style="flex:1"></span><button class="link" style="font-size:12px" onclick="setAll(true)">Marca-ho tot</button>
+     <button class="link quiet" style="font-size:12px" onclick="setAll(false)">Desmarca-ho tot</button>`;
+}
+function folderStats(n) {
+  const fs = n.files.filter(visible), c = {nou: 0, diferent: 0, nomes_desti: 0};
+  let on = 0; for (const f of fs) { c[f.status]++; if (act(f) !== 'omet') on++; }
+  return {fs, c, on};
+}
+function renderTree() {
+  const el = $('stree'); if (!el) return;
+  const rows = [];
+  const root = SYNC.nodes.get('');
+  const add = (n, depth) => {
+    const pad = 6 + depth * 16;
+    if (n.dir) {
+      const {fs, c, on} = folderStats(n);
+      if (!fs.length) return;
+      const open = SYNC.open.has(n.rel), mixed = on > 0 && on < fs.length;
+      const parts = []; if (c.nou) parts.push(`${fmtN(c.nou)} ${c.nou === 1 ? 'falta' : 'falten'}`); if (c.diferent) parts.push(`${fmtN(c.diferent)} dif.`); if (c.nomes_desti) parts.push(`${fmtN(c.nomes_desti)} només destí`);
+      rows.push(`<div class="srow ${on ? '' : 'off'}" style="padding-left:${pad}px">
+        <span class="chev ${open ? 'open' : ''}" onclick="toggleOpen('${jsq(n.rel)}')">▶</span>
+        <input type="checkbox" ${on ? 'checked' : ''} data-mixed="${mixed ? 1 : 0}" onclick="toggleNode('${jsq(n.rel)}')">
+        ${ICON.folder}<span class="nm" onclick="toggleOpen('${jsq(n.rel)}')">${esc(n.name)}</span>
+        ${SYNC.excl.has(n.rel) ? '<span class="badge">exclosa</span>' : ''}<span class="st">${parts.join(' · ')}</span></div>`);
+      if (open) {
+        const kids = n.children; const lim = SYNC.more.get(n.rel) || 300; let shown = 0;
+        for (const k of kids) { if (!k.dir && !visible(k)) continue; if (shown++ >= lim) break; add(k, depth + 1); }
+        const total = kids.filter(k => k.dir || visible(k)).length;
+        if (total > lim) rows.push(`<button class="link morebtn" style="margin-left:${pad + 30}px" onclick="SYNC.more.set('${jsq(n.rel)}', ${lim + 300}); renderTree()">Mostra’n més (${fmtN(total - lim)})</button>`);
+      }
+    } else {
+      const a = act(n), on = a !== 'omet';
+      const size = n.status === 'nomes_desti' ? n.dst_size : n.src_size;
+      let right = '';
+      if (n.status === 'nou') right = `<span class="st">${fmtBytes(size)}</span>`;
+      if (n.status === 'nomes_desti') right = `<span class="st">${on ? 'es copiarà a l’origen' : 'es deixa'} · ${fmtBytes(size)}</span>`;
+      if (n.status === 'diferent') right = `<span class="badge diferent" onclick="toggleV('${jsq(n.rel)}')">${a === 'origen' ? 'bona: origen' : a === 'desti' ? 'bona: destí' : 'no es toca'} ▾</span>`;
+      rows.push(`<div class="srow ${on ? '' : 'off'}" style="padding-left:${pad + 20}px">
+        <input type="checkbox" ${on ? 'checked' : ''} onclick="${n.status === 'diferent' ? `setVersion('${jsq(n.rel)}', '${on ? 'omet' : includeAct(n)}')` : `toggleNode('${jsq(n.rel)}')`}">
+        <span class="nm" title="${esc(n.rel)}" ${n.status === 'diferent' ? `onclick="toggleV('${jsq(n.rel)}')"` : ''}>${esc(n.name)}</span>
+        ${n.status !== 'diferent' ? `<span class="badge ${n.status}">${STATUS_LABEL[n.status]}</span>` : ''}${right}</div>`);
+      if (n.status === 'diferent' && SYNC.vopen.has(n.rel)) {
+        const nw = n.newer;
+        rows.push(`<div class="vers" style="margin-left:${pad + 40}px">
+          <div class="vr"><span><b>Origen</b> · ${fmtWhen(n.src_mtime)} · ${fmtBytes(n.src_size)}</span>${nw === 'origen' ? '<span class="newer">més recent</span>' : ''}</div>
+          <div class="vr"><span><b>Destí</b> · ${fmtWhen(n.dst_mtime)} · ${fmtBytes(n.dst_size)}</span>${nw === 'desti' ? '<span class="newer">més recent</span>' : ''}</div>
+          ${n.checked_hash && n.src_size === n.dst_size ? '<div class="vr"><span>Mateixa mida però contingut diferent (comprovat).</span></div>' : ''}
+          <div class="seg small">
+            <button class="${a === 'origen' ? 'on' : ''}" onclick="setVersion('${jsq(n.rel)}','origen')">La bona és la de l’origen</button>
+            <button class="${a === 'desti' ? 'on' : ''}" onclick="setVersion('${jsq(n.rel)}','desti')">La del destí</button>
+            <button class="${a === 'omet' ? 'on' : ''}" onclick="setVersion('${jsq(n.rel)}','omet')">No toquis res</button>
+          </div></div>`);
+      }
+    }
+  };
+  for (const c of root.children) add(c, 0);
+  el.innerHTML = rows.join('') || '<div class="empty" style="padding:10px">Res en aquest filtre.</div>';
+  el.querySelectorAll('input[data-mixed="1"]').forEach(i => i.indeterminate = true);
+}
+function jsq(s) { return esc(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+
+function plannedActions() {
+  const out = {}; for (const f of SYNC.files) out[f.rel] = act(f); return out;
+}
+function renderBottom() {
+  if (SYNC.run) return renderSyncRun();
+  let toD = 0, toDb = 0, toS = 0, toSb = 0, ver = 0;
+  for (const f of SYNC.files) {
+    const a = act(f);
+    if (a === 'copia' || a === 'origen') { toD++; toDb += f.src_size || 0; }
+    if (a === 'desti' || a === 'porta') { toS++; toSb += f.dst_size || 0; }
+    if (a === 'origen' || a === 'desti') ver++;
+  }
+  const p = SYNC.pair, parts = [];
+  if (toD) parts.push(`<b>${fmtN(toD)}</b> fitxers a <b>${esc(p.dst_vol)}</b> (${fmtBytes(toDb)})`);
+  if (toS) parts.push(`<b>${fmtN(toS)}</b> a <b>${esc(p.src_vol)}</b> (${fmtBytes(toSb)})`);
+  $('cmpBottom').innerHTML = `<div class="sumbar"><div class="txt">${parts.length ? 'Es copiaran ' + parts.join(' i ') + '.' : 'No hi ha res marcat.'}
+      ${ver ? `<br>${ver === 1 ? 'La versió substituïda es guardarà' : `Les ${fmtN(ver)} versions substituïdes es guardaran`} a _VERSIONS_ANTERIORS.` : ''}</div>
+    <button onclick="openCmp(SYNC.pair.id, true)">Torna a comparar</button>
+    <button class="primary" ${toD + toS ? '' : 'disabled'} onclick="startSync()">Sincronitza</button></div>`;
+}
+
+// ---- execució
+async function startSync() {
+  const actions = plannedActions();
+  const r = await pywebview.api.sync_run(SYNC.pair.id, actions, [...SYNC.excl]);
+  if (r.error) { ask('No es pot sincronitzar', r.error, 'D’acord', true); return; }
+  SYNC.run = {running: true, fraction: 0, files_total: r.files, files_done: 0, log: []};
+  renderSyncRun(); pollSync();
+}
+async function pollSync() {
+  const p = await pywebview.api.sync_progress();
+  SYNC.run = Object.assign(SYNC.run || {}, p);
+  renderSyncRun();
+  setStatusText(p.running ? Math.round((p.fraction || 0) * 100) + '%' : '');
+  if (p.running) { setTimeout(pollSync, 300); return; }
+  const s = p.summary || {};
+  pywebview.api.notify(SYNC.pair.name,
+    s.identical ? 'Les dues carpetes són idèntiques.' :
+    s.identical_except_skipped ? 'Sincronitzat. Només difereix el que has deixat fora.' :
+    s.error ? `${s.error} fitxers han fallat.` : 'Sincronització acabada.');
+}
+async function cancelSync() {
+  if (await ask('Aturar la sincronització?', 'El que ja s’ha copiat i verificat es queda.', 'Atura')) pywebview.api.sync_cancel();
+}
+function renderSyncRun() {
+  const r = SYNC.run, prog = $('cmpProg');
+  prog.classList.remove('hidden');
+  const bar = $('cmpBar'); bar.className = 'bar';
+  bar.firstElementChild.style.width = ((r.fraction || 0) * 100).toFixed(1) + '%';
+  $('treeWrap').style.display = r.running ? 'none' : '';
+  $('chips').style.display = r.running ? 'none' : '';
+  spinDuo(r.running ? r.speed : 0, !!r.running);
+  if (r.running) {
+    $('cmpStatus').textContent = r.current ? r.current : '';
+    $('cmpHead').textContent = `Sincronitzant ${fmtN(Math.min((r.files_done || 0) + 1, r.files_total || 0))} de ${fmtN(r.files_total)}` +
+      (r.bytes_total ? ` · ${fmtBytes(r.bytes_done)} de ${fmtBytes(r.bytes_total)}` : '');
+    const sp = fmtSpeed(r.speed);
+    $('cmpEta').innerHTML = (sp ? `<span class="speed">${sp}</span>` : '') + (sp && fmtEta(r.eta) ? ' · ' : '') + esc(fmtEta(r.eta));
+    $('cmpBottom').innerHTML = `<div class="actions"><div class="note">Cada fitxer es verifica després de copiar-lo. Pots tancar el panell: continua.</div>
+      <button onclick="cancelSync()">Atura</button></div>`;
+  } else {
+    const s = r.summary || {};
+    let cls = 'ok', txt;
+    if (r.error) { cls = 'warn'; txt = r.error; }
+    else if (s.identical) txt = 'Les dues carpetes són exactament iguals.';
+    else if (s.identical_except_skipped) txt = `Sincronitzades. Només difereixen els ${fmtN(s.remaining_count)} elements que has deixat fora.`;
+    else { cls = 'warn'; txt = `Queden ${fmtN(s.remaining_count)} diferències${s.error ? ` (${s.error} errors)` : ''}${s['cancel·lat'] ? ' (aturada a mitges)' : ''}.`; }
+    bar.className = 'bar ' + (cls === 'ok' ? 'done' : 'bad'); if (cls === 'ok') bar.firstElementChild.style.width = '100%';
+    $('cmpHead').textContent = `${fmtN(s.fet)} fitxers copiats i verificats${r.avg_speed ? ' · mitjana ' + fmtSpeed(r.avg_speed) : ''}`;
+    $('cmpEta').textContent = '';
+    $('cmpStatus').innerHTML = '';
+    $('treeWrap').style.display = 'none'; $('chips').style.display = 'none';
+    $('cmpBottom').innerHTML = `<div class="banner ${cls}"><span class="dot ${cls === 'ok' ? 'green' : 'orange'}"></span>${esc(txt)}</div>
+      <div class="actions"><div class="spacer"></div>
+        ${r.report ? `<button onclick="pywebview.api.open_path('${jsq(r.report)}')">Obre l’informe</button>` : ''}
+        <button onclick="pywebview.api.reveal(['${jsq(r.dst)}'])">Mostra-ho al ${APP.platform === 'Windows' ? 'Explorador' : 'Finder'}</button>
+        <button class="primary" onclick="$('treeWrap').style.display=''; $('chips').style.display=''; openCmp(SYNC.pair.id)">Torna a comparar</button></div>`;
+  }
+  const lb = $('sLogBox'); lb.classList.toggle('hidden', !(r.log && r.log.length));
+  $('sLog').textContent = (r.log || []).join('\n');
 }
 
 // ----------------------------------------------------------------- boot
@@ -594,8 +1130,10 @@ document.addEventListener('dragover', e => { e.preventDefault(); document.body.c
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('dragging'); });
 document.addEventListener('drop', e => { e.preventDefault(); setTimeout(() => document.body.classList.remove('dragging'), 50); });
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('modal').classList.contains('on')) { $('mNo').click(); return; }
   if (e.key === 'Escape' && VIEW === 'prefs') cancelPrefs();
-  else if (e.key === 'Escape' && VIEW !== 'main') show('main');
+  else if (e.key === 'Escape' && VIEW === 'sheet') show('main');
+  else if (e.key === 'Escape' && APP.menubar) pywebview.api.hide_panel();
   if (e.key === 'Enter' && VIEW === 'sheet') startCopy();
 });
 
@@ -604,10 +1142,13 @@ async function boot() {
   if (APP.platform !== 'Darwin') document.body.classList.add('opaque');
   applyAccent(APP.accent);
   $('ver').textContent = 'v' + APP.version;
+  $('quitBtn').classList.toggle('hidden', !APP.menubar);
   await refreshVolumes(); render();
   pollTimer = setInterval(() => { if (VIEW === 'main' && !(RUN && RUN.running)) refreshVolumes(); }, 2500);
   if (await pywebview.api.is_busy()) { RUN = {}; pollRun(); }
+  loadPairs();
 }
+window.__panelShown = () => { if (VIEW === 'main') refreshVolumes(); if (VIEW === 'sync' && SYNC.view === 'list') loadPairs(); };
 if (window.pywebview && window.pywebview.api) boot();
 else window.addEventListener('pywebviewready', boot);
 render();

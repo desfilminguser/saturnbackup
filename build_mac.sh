@@ -11,6 +11,8 @@ pyinstaller --noconfirm --clean --windowed --name "Desfilming Backup" \
   --osx-bundle-identifier com.desfilming.backup \
   --icon "$PWD/app/icon.png" \
   --add-data "$PWD/app/ui:ui" \
+  --add-data "$PWD/app/menubar.png:." \
+  --hidden-import AppKit --hidden-import Foundation --hidden-import PyObjCTools.AppHelper \
   --paths app \
   app/main.py
 # Mode clar/fosc automàtic i nom visible correcte
