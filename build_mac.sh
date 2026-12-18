@@ -18,7 +18,11 @@ pyinstaller --noconfirm --clean --windowed --name "Desfilming Backup" \
 # Mode clar/fosc automàtic i nom visible correcte
 /usr/libexec/PlistBuddy -c "Add :NSRequiresAquaSystemAppearance bool false" "dist/Desfilming Backup.app/Contents/Info.plist" 2>/dev/null || true
 rm -f "Desfilming-Backup-Mac.dmg"
-hdiutil create -volname "Desfilming Backup" -srcfolder "dist/Desfilming Backup.app" \
+# El .dmg porta l'app i una drecera a Aplicacions, per arrossegar-la d'una a l'altra
+rm -rf dist/dmg && mkdir -p dist/dmg
+cp -R "dist/Desfilming Backup.app" dist/dmg/
+ln -s /Applications dist/dmg/Aplicacions
+hdiutil create -volname "Desfilming Backup" -srcfolder dist/dmg \
   -ov -format UDZO "Desfilming-Backup-Mac.dmg"
 echo ""
 echo "Fet: Desfilming-Backup-Mac.dmg"

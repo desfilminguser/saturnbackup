@@ -13,9 +13,44 @@ import webview
 import core
 from api import Api
 
+import logging
+import traceback
+
 IS_MAC = platform.system() == "Darwin"
 IS_WIN = platform.system() == "Windows"
 PANEL_W, PANEL_H = 520, 700
+
+
+def _setup_log():
+    """Registre a ~/Library/Logs (Mac) o %APPDATA% (Windows), per poder diagnosticar problemes."""
+    try:
+        if platform.system() == "Darwin":
+            d = os.path.expanduser("~/Library/Logs")
+        elif platform.system() == "Windows":
+            d = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "Desfilming Backup")
+        else:
+            d = os.path.expanduser("~/.config/desfilming-backup")
+        os.makedirs(d, exist_ok=True)
+        logging.basicConfig(filename=os.path.join(d, "Desfilming Backup.log"), level=logging.INFO,
+                            format="%(asctime)s %(levelname)s %(message)s")
+        logging.getLogger().addHandler(logging.StreamHandler(sys.stderr))
+        sys.excepthook = lambda t, v, tb: logging.error("".join(traceback.format_exception(t, v, tb)))
+    except Exception:
+        pass
+
+
+log = logging.getLogger("desfilming")
+
+
+def _js_async(window, code):
+    import threading
+
+    def run():
+        try:
+            window.evaluate_js(code)
+        except Exception:
+            pass
+    threading.Thread(target=run, daemon=True).start()
 
 
 def resource(rel: str) -> str:
@@ -36,6 +71,7 @@ class MenuBarShell:
         self.target = None
         self.visible = False
         self._hidden_at = 0.0
+        self._shown_at = 0.0
 
     # Tot el que toca AppKit s'ha de fer al fil principal.
     def _main(self, fn, *a):
@@ -43,8 +79,13 @@ class MenuBarShell:
         AppHelper.callAfter(fn, *a)
 
     def _nswindow(self):
-        from AppKit import NSApp
-        for w in NSApp.windows():
+        try:
+            if self.window.native is not None:
+                return self.window.native
+        except Exception:
+            pass
+        from AppKit import NSApplication
+        for w in NSApplication.sharedApplication().windows():
             try:
                 if str(w.title()) == core.APP_NAME:
                     return w
@@ -53,7 +94,14 @@ class MenuBarShell:
         return None
 
     def install(self):
-        self._main(self._install)
+        self._main(self._safe_install)
+
+    def _safe_install(self):
+        try:
+            self._install()
+            log.info("Icona de la barra de menús instal·lada")
+        except Exception:
+            log.error("Error instal·lant la icona de la barra de menús:\n%s", traceback.format_exc())
 
     def _install(self):
         import objc
@@ -65,12 +113,12 @@ class MenuBarShell:
 
         class _Target(NSObject):
             def clicked_(self, sender):
-                ev = NSApp.currentEvent()
-                right = ev is not None and (ev.type() == 4 or (ev.modifierFlags() & (1 << 18)))
-                if right:
-                    shell._show_menu()
-                else:
-                    shell._toggle()
+                try:
+                    ev = NSApp.currentEvent()
+                    right = ev is not None and (ev.type() == 4 or (ev.modifierFlags() & (1 << 18)))
+                    shell._on_click(right, "acció")
+                except Exception:
+                    log.error("Error en clicar la icona:\n%s", traceback.format_exc())
 
             def openPanel_(self, sender):
                 shell._show()
@@ -79,6 +127,10 @@ class MenuBarShell:
                 shell.api.quit()
 
             def resigned_(self, note):
+                import time
+                # just després d'obrir-se, el panell pot perdre el focus un instant: no l'amaguem
+                if time.time() - shell._shown_at < 0.6:
+                    return
                 if not shell.api._dialog_open:
                     shell._hide()
 
@@ -97,6 +149,21 @@ class MenuBarShell:
         btn.setTarget_(self.target)
         btn.setAction_("clicked:")
         btn.sendActionOn_((1 << 2) | (1 << 4))   # clic esquerre i dret
+
+        # A macOS 26 l'acció del botó no sempre arriba. Per assegurar-ho, també escoltem
+        # directament els clics que rep la icona.
+        from AppKit import NSEvent
+
+        def monitor(ev):
+            try:
+                if ev.window() is not None and ev.window() == btn.window():
+                    right = ev.type() in (3, 4) or bool(ev.modifierFlags() & (1 << 18))
+                    shell._on_click(right, "monitor")
+            except Exception:
+                log.error("Error al monitor de clics:\n%s", traceback.format_exc())
+            return ev
+        # clic avall (esquerre i dret): és el primer que arriba i no el "menja" el botó
+        self._monitor = NSEvent.addLocalMonitorForEventsMatchingMask_handler_((1 << 1) | (1 << 3), monitor)
 
         self.menu = NSMenu.alloc().init()
         for title, sel, key in (("Obre Desfilming Backup", "openPanel:", ""), (None, None, None),
@@ -124,6 +191,23 @@ class MenuBarShell:
             NSNotificationCenter.defaultCenter().addObserver_selector_name_object_(
                 self.target, "resigned:", "NSWindowDidResignKeyNotification", w)
 
+        # En obrir l'app, el panell es mostra perquè es vegi que s'ha engegat
+        # (a la barra de menús, la icona pot quedar amagada darrere la càmera dels MacBook).
+        from PyObjCTools import AppHelper
+        AppHelper.callLater(0.8, self._show)
+
+    def _on_click(self, right, source):
+        import time
+        now = time.time()
+        if now - getattr(self, "_last_click", 0) < 0.4:     # el mateix clic pot arribar per dues vies
+            return
+        self._last_click = now
+        log.info("Clic %s a la icona (%s)", "dret" if right else "esquerre", source)
+        if right:
+            self._show_menu()
+        else:
+            self._toggle()
+
     def _show_menu(self):
         self.item.popUpStatusItemMenu_(self.menu)
 
@@ -136,26 +220,54 @@ class MenuBarShell:
         self._hide() if self.visible else self._show()
 
     def _show(self):
-        from AppKit import NSApp, NSScreen
-        w = self._nswindow()
-        if w is None or self.item is None:
-            return
-        bw = self.item.button().window()
-        sf = bw.frame()
-        wf = w.frame()
-        scr = bw.screen() or NSScreen.mainScreen()
-        vf = scr.visibleFrame()
-        x = sf.origin.x + sf.size.width / 2 - wf.size.width / 2
-        x = max(vf.origin.x + 8, min(x, vf.origin.x + vf.size.width - wf.size.width - 8))
-        y = sf.origin.y - wf.size.height - 6
-        w.setFrameOrigin_((x, y))
-        NSApp.activateIgnoringOtherApps_(True)
-        w.makeKeyAndOrderFront_(None)
-        self.visible = True
+        import time
         try:
-            self.window.evaluate_js("window.__panelShown && window.__panelShown()")
+            from AppKit import NSApplication, NSScreen, NSEvent
+            app = NSApplication.sharedApplication()
+            w = self._nswindow()
+            if w is None or self.item is None:
+                log.error("No es troba la finestra del panell (w=%s, item=%s)", w, self.item)
+                return
+            wf = w.frame()
+            # Pantalla on hi ha el ratolí (la de la barra de menús que s'ha clicat)
+            mouse = NSEvent.mouseLocation()
+            scr = None
+            for sc in NSScreen.screens():
+                f = sc.frame()
+                if f.origin.x <= mouse.x <= f.origin.x + f.size.width and f.origin.y <= mouse.y <= f.origin.y + f.size.height:
+                    scr = sc
+                    break
+            scr = scr or NSScreen.mainScreen()
+            vf = scr.visibleFrame()
+            # horitzontal: centrat sota la icona (o sota el ratolí); vertical: just sota la barra de menús
+            ax = mouse.x
+            try:
+                bf = self.item.button().window().frame()
+                if vf.origin.x <= bf.origin.x <= vf.origin.x + vf.size.width:
+                    ax = bf.origin.x + bf.size.width / 2
+            except Exception:
+                pass
+            x = ax - wf.size.width / 2
+            x = max(vf.origin.x + 8, min(x, vf.origin.x + vf.size.width - wf.size.width - 8))
+            y = vf.origin.y + vf.size.height - wf.size.height - 6
+            w.setFrameOrigin_((x, y))
+            self._shown_at = time.time()
+            try:
+                app.activate()                       # macOS 14 o posterior
+            except Exception:
+                app.activateIgnoringOtherApps_(True)
+            w.makeKeyAndOrderFront_(None)
+            w.orderFrontRegardless()
+            self.visible = True
+            log.info("Panell obert a (%.0f, %.0f), mida %.0fx%.0f; pantalla visible %s; ratolí %s",
+                     x, y, wf.size.width, wf.size.height,
+                     (vf.origin.x, vf.origin.y, vf.size.width, vf.size.height), (mouse.x, mouse.y))
         except Exception:
-            pass
+            log.error("Error en obrir el panell:\n%s", traceback.format_exc())
+            return
+        # IMPORTANT: evaluate_js espera la resposta del fil principal. Si es crida des del
+        # fil principal (com aquí), el bloqueja per sempre. Per això va en un fil a part.
+        _js_async(self.window, "window.__panelShown && window.__panelShown()")
 
     def _hide(self):
         w = self._nswindow()
@@ -229,6 +341,8 @@ class TrayShell:
         self.icon = pystray.Icon("DesfilmingBackup", self._image(), core.APP_NAME, menu)
         threading.Thread(target=self.icon.run, daemon=True).start()
         self._setup_form()
+        # En obrir l'app, el panell es mostra perquè es vegi que s'ha engegat
+        threading.Timer(1.0, self._show).start()
 
     def _form(self):
         try:
@@ -291,10 +405,9 @@ class TrayShell:
         self.window.show()
         self._ui(lambda: (self._form().Activate(), setattr(self._form(), "TopMost", True)))
         self.visible = True
-        try:
-            self.window.evaluate_js("window.__panelShown && window.__panelShown()")
-        except Exception:
-            pass
+        # IMPORTANT: evaluate_js espera la resposta del fil principal. Si es crida des del
+        # fil principal (com aquí), el bloqueja per sempre. Per això va en un fil a part.
+        _js_async(self.window, "window.__panelShown && window.__panelShown()")
 
     def _hide(self):
         import time
@@ -339,6 +452,8 @@ class TrayShell:
 
 # --------------------------------------------------------------------------- #
 def main():
+    _setup_log()
+    log.info("Inici de %s %s (%s)", core.APP_NAME, core.APP_VERSION, platform.platform())
     api = Api()
     # "menubar" vol dir barra de menús al Mac i safata del sistema a Windows
     menubar = (IS_MAC or IS_WIN) and api._cfg.get("mode", "menubar") == "menubar"
